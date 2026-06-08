@@ -477,8 +477,20 @@
           </button>
           <div class="cat-body">
             <button class="nav-item" onclick="nav('multipart','Spring Boot','File Management')"><span class="pip"></span>Multipart &amp; File Upload</button>
+            <button class="nav-item" onclick="nav('multipart-resource','Spring Boot','File Management')"><span class="pip"></span>MultipartFile &amp; Resource</button>
             <button class="nav-item" onclick="nav('metadata','Spring Boot','File Management')"><span class="pip"></span>Metadata Modelling</button>
-            <button class="nav-item" onclick="nav('placeholder','Spring Boot','File Management')"><span class="pip"></span>File Storage (S3/Local) <span class="soon">soon</span></button>
+            <button class="nav-item" onclick="nav('storage','Spring Boot','File Management')"><span class="pip"></span>Storage Abstraction</button>
+          </div>
+        </div>
+
+        <div class="category" id="cat-filters">
+          <button class="cat-header" onclick="toggleCat('cat-filters')">
+            <span>Filters &amp; Interceptors</span>
+            <svg class="c-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 3 11 8 6 13"/></svg>
+          </button>
+          <div class="cat-body">
+            <button class="nav-item" onclick="nav('filters','Spring Boot','Filters &amp; Interceptors')"><span class="pip"></span>Filters</button>
+            <button class="nav-item" onclick="nav('placeholder','Spring Boot','Filters &amp; Interceptors')"><span class="pip"></span>Interceptors <span class="soon">soon</span></button>
           </div>
         </div>
 
@@ -2803,6 +2815,291 @@ String detectedType = tika.detect(video.getInputStream());
 
   </section>
 
+  <!-- PAGE: multipart-resource ───────────────────
+       Spring Boot > File Management > MultipartFile & Resource
+  ─────────────────────────────────────────────── -->
+  <section class="page" id="page-multipart-resource">
+    <div class="breadcrumb"><span>Spring Boot</span><span class="sep">/</span><span>File Management</span></div>
+    <div class="page-title">MultipartFile &amp; Resource</div>
+    <div class="page-desc">Two different Spring types — one for files coming in, one for content going out</div>
+
+    <!-- Ch 1 -->
+    <h2>Chapter 1 &nbsp;·&nbsp; The upload begins</h2>
+    <p>A user selects <code>spring-boot-tutorial.mp4</code> from their laptop and clicks Upload. The browser creates a <code>multipart/form-data</code> request and sends it to the server. At this point, the file is no longer sitting neatly on the user's disk — its bytes are travelling over the network toward the application.</p>
+
+    <!-- Ch 2 -->
+    <h2>Chapter 2 &nbsp;·&nbsp; Spring creates a MultipartFile</h2>
+    <p>The request travels through the full stack before Spring ever sees it.</p>
+
+    <div class="diagram">
+      <div class="flow-down">
+        <span class="flow-box accent" style="display:block;text-align:center">Browser</span><br>↓<br>
+        <span class="flow-box" style="display:block;text-align:center">OS · Network Stack</span><br>↓<br>
+        <span class="flow-box" style="display:block;text-align:center">Tomcat — receives uploaded bytes</span><br>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;font-family:var(--mono);font-size:12px">
+          <span class="flow-box" style="text-align:center">Small file → Memory</span>
+          <span class="flow-box" style="text-align:center">Large file → Temp file on disk</span>
+        </div>
+        ↓<br>
+        <span class="flow-box purple" style="display:block;text-align:center">Spring wraps the buffered bytes into a <code>MultipartFile</code></span><br>↓<br>
+        <span class="flow-box green" style="display:block;text-align:center">Controller receives <code>@RequestParam MultipartFile video</code></span>
+      </div>
+    </div>
+
+    <!-- Ch 3 -->
+    <h2>Chapter 3 &nbsp;·&nbsp; What is MultipartFile?</h2>
+    <p>Many developers think <code>MultipartFile</code> equals the actual file. It doesn't. It is a <strong>wrapper</strong> around the uploaded content — packaging the file bytes together with metadata and utility methods into one clean object.</p>
+
+    <div class="diagram">
+      <div style="font-family:var(--mono);font-size:12.5px">
+        <div style="color:var(--text3);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px">MultipartFile — structure</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span class="flow-box accent" style="text-align:center"><code>getOriginalFilename()</code></span>
+            <span style="color:var(--text3);font-size:11px;text-align:center;font-family:var(--sans)">→ <code>"spring-boot-tutorial.mp4"</code></span>
+            <span class="flow-box accent" style="text-align:center"><code>getContentType()</code></span>
+            <span style="color:var(--text3);font-size:11px;text-align:center;font-family:var(--sans)">→ <code>"video/mp4"</code></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span class="flow-box accent" style="text-align:center"><code>getSize()</code></span>
+            <span style="color:var(--text3);font-size:11px;text-align:center;font-family:var(--sans)">→ size in bytes</span>
+            <span class="flow-box accent" style="text-align:center"><code>getInputStream()</code></span>
+            <span style="color:var(--text3);font-size:11px;text-align:center;font-family:var(--sans)">→ stream of file bytes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 4 -->
+    <h2>Chapter 4 &nbsp;·&nbsp; Why MultipartFile exists</h2>
+    <p>Spring needed one object that could represent a file arriving through an HTTP request — carrying the file data, its metadata, and utility methods together. Instead of handing us a raw <code>byte[]</code> or a <code>File</code> object (neither of which knows anything about the HTTP context it came from), Spring gives us <code>MultipartFile</code> — which is much richer and purpose-built for upload handling.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Always stream — never load all at once</div>
+        <p>Use <code>getInputStream()</code> and pipe bytes directly to your storage layer. Loading the full file into a <code>byte[]</code> means a 500 MB upload consumes 500 MB of heap instantly.</p>
+      </div>
+    </div>
+
+    <!-- Ch 5 -->
+    <h2>Chapter 5 &nbsp;·&nbsp; The video is stored</h2>
+    <p>The application validates the upload and stores it through the storage layer.</p>
+
+    <div class="diagram">
+      <div class="flow-down">
+        <span class="flow-box accent" style="display:block;text-align:center">MultipartFile</span><br>↓<br>
+        <span class="flow-box purple" style="display:block;text-align:center">StorageService.store(...)</span><br>↓<br>
+        <span class="flow-box green" style="display:block;text-align:center">uploads/videos/abc123.mp4</span>
+      </div>
+    </div>
+
+    <p>Now the upload request ends. The temporary buffer Tomcat created disappears. The stored file remains. <code>MultipartFile</code> is gone — it only existed for the duration of the request.</p>
+
+    <!-- Ch 6 -->
+    <h2>Chapter 6 &nbsp;·&nbsp; User wants to watch the video</h2>
+    <p>Later the user opens My Videos and clicks Play. The browser sends <code>GET /videos/101/stream</code>. This is a completely different problem — the application is no longer <em>receiving</em> a file. It is <em>sending</em> one.</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:0;font-size:13px">
+        <div>
+          <div style="color:var(--text3);font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Upload (before)</div>
+          <div class="flow-down">
+            <span class="flow-box accent" style="display:block;text-align:center">POST /videos</span><br>↓<br>
+            <span class="flow-box" style="display:block;text-align:center">MultipartFile arrives</span><br>↓<br>
+            <span class="flow-box green" style="display:block;text-align:center">Stored · Request ends</span>
+          </div>
+        </div>
+        <div style="text-align:center;color:var(--text3);font-size:22px;padding-bottom:20px">→</div>
+        <div>
+          <div style="color:var(--text3);font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Playback (now)</div>
+          <div class="flow-down">
+            <span class="flow-box accent" style="display:block;text-align:center">GET /videos/101/stream</span><br>↓<br>
+            <span class="flow-box red" style="display:block;text-align:center">No multipart request</span><br>↓<br>
+            <span class="flow-box red" style="display:block;text-align:center">MultipartFile doesn't fit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 7 -->
+    <h2>Chapter 7 &nbsp;·&nbsp; Why MultipartFile no longer fits</h2>
+    <p><code>MultipartFile</code> means <em>"a file that was uploaded through a multipart HTTP request."</em> During playback, no such request exists — the file is already on disk or in S3. There is no multipart body to wrap. A different abstraction is needed.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Wrong — MultipartFile from storage</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px"><span class="t">MultipartFile</span> load(String key);
+<span class="c">// ❌ No multipart request exists
+// Nothing to wrap</span></pre>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">Correct — Resource from storage</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px"><span class="t">Resource</span> load(String key);
+<span class="c">// ✅ Storage-agnostic
+// Works from disk, S3, URL</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 8 -->
+    <h2>Chapter 8 &nbsp;·&nbsp; Enter Resource</h2>
+    <p>Spring introduces <code>org.springframework.core.io.Resource</code> — an interface that represents <em>something that can provide content</em>. Its most important method is <code>resource.getInputStream()</code>, which gives access to the underlying bytes regardless of where they come from.</p>
+
+    <!-- Ch 9 -->
+    <h2>Chapter 9 &nbsp;·&nbsp; What is Resource?</h2>
+    <p><code>Resource</code> does not care whether bytes come from a local file, S3, a URL, the classpath, or a database. Its job is simply: <em>provide content when asked.</em></p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07);border-color:var(--border)">MultipartFile</div>
+        <div class="compare-body">
+          <p>Incoming uploaded file</p>
+          <p>Exists only during an HTTP upload request</p>
+          <p>Carries metadata: filename, content-type, size</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--teal);background:rgba(45,212,191,0.07);border-color:var(--border)">Resource</div>
+        <div class="compare-body">
+          <p>A source of content — not tied to any request</p>
+          <p>Works from local disk, S3, URL, classpath</p>
+          <p>One contract: <code>getInputStream()</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 10 -->
+    <h2>Chapter 10 &nbsp;·&nbsp; Resource implementations</h2>
+    <p><code>Resource</code> is an interface. The actual object depends on where the content lives.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>FileSystemResource</strong> — wraps a file on the local filesystem
+          <pre style="margin-top:8px">Resource r = <span class="k">new</span> <span class="t">FileSystemResource</span>(<span class="s">"uploads/video.mp4"</span>);</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>InputStreamResource</strong> — wraps any existing InputStream (e.g. from S3)
+          <pre style="margin-top:8px">Resource r = <span class="k">new</span> <span class="t">InputStreamResource</span>(s3Object.getObjectContent());</pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>UrlResource</strong> — wraps an HTTP or file URL
+          <pre style="margin-top:8px">Resource r = <span class="k">new</span> <span class="t">UrlResource</span>(<span class="s">"https://cdn.example.com/video.mp4"</span>);</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ch 11 -->
+    <h2>Chapter 11 &nbsp;·&nbsp; Why StorageService returns Resource</h2>
+    <p>Storage abstraction should have no knowledge of HTTP uploads, multipart requests, or controllers. It only knows three things: store content, load content, delete content. Returning <code>Resource</code> keeps the interface clean — the caller gets a consistent handle to stream from, whether the file is on local disk or in S3.</p>
+
+    <pre><span class="k">public interface</span> <span class="t">StorageService</span> {
+
+    <span class="k">void</span> store(<span class="t">MultipartFile</span> file);      <span class="c">// incoming upload</span>
+
+    <span class="t">Resource</span> load(String storageKey);   <span class="c">// outgoing content</span>
+
+    <span class="k">void</span> delete(String storageKey);
+}</pre>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">The clean boundary</div>
+        <p><code>MultipartFile</code> crosses the boundary into the application. <code>Resource</code> crosses the boundary out. The storage layer sits in between — it accepts <code>MultipartFile</code> on the way in and returns <code>Resource</code> on the way out.</p>
+      </div>
+    </div>
+
+    <!-- Final mental model -->
+    <h2>Final mental model</h2>
+
+    <div class="diagram">
+      <div class="flow-down">
+        <span class="flow-box accent" style="display:block;text-align:center">Client sends <code>multipart/form-data</code> upload request</span><br>↓<br>
+        <span class="flow-box" style="display:block;text-align:center">Tomcat buffers bytes → Spring wraps into <code>MultipartFile</code></span><br>↓<br>
+        <span class="flow-box purple" style="display:block;text-align:center">Controller passes <code>MultipartFile</code> to StorageService.store()</span><br>↓<br>
+        <span class="flow-box green" style="display:block;text-align:center">File persisted · <code>MultipartFile</code> gone · Upload request ends</span><br><br>
+        <span style="color:var(--text3);font-family:var(--mono);font-size:11px;display:block;text-align:center">— later —</span><br><br>
+        <span class="flow-box accent" style="display:block;text-align:center">Client sends <code>GET /videos/101/stream</code></span><br>↓<br>
+        <span class="flow-box purple" style="display:block;text-align:center">Controller calls StorageService.load(storageKey)</span><br>↓<br>
+        <span class="flow-box green" style="display:block;text-align:center">Returns <code>Resource</code> → streamed back as <code>ResponseEntity&lt;Resource&gt;</code></span>
+      </div>
+    </div>
+
+    <!-- Comparison table -->
+    <h2>MultipartFile vs Resource — full comparison</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>MultipartFile</th>
+          <th>Resource</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Represents</strong></td>
+          <td>A file coming <em>into</em> the application</td>
+          <td>A source of content — going out or being consumed</td>
+        </tr>
+        <tr>
+          <td><strong>Created by</strong></td>
+          <td>Spring / Tomcat, from a <code>multipart/form-data</code> request</td>
+          <td>Your code — wrapping a file, stream, URL, or classpath entry</td>
+        </tr>
+        <tr>
+          <td><strong>Type</strong></td>
+          <td>Concrete class provided by Spring</td>
+          <td>Interface — <code>FileSystemResource</code>, <code>InputStreamResource</code>, <code>UrlResource</code>…</td>
+        </tr>
+        <tr>
+          <td><strong>Carries metadata?</strong></td>
+          <td>Yes — original filename, content-type, size</td>
+          <td>Minimal — filename and URI only, no content-type</td>
+        </tr>
+        <tr>
+          <td><strong>Key method</strong></td>
+          <td><code>getOriginalFilename()</code> · <code>getContentType()</code> · <code>getSize()</code> · <code>getInputStream()</code></td>
+          <td><code>getInputStream()</code></td>
+        </tr>
+        <tr>
+          <td><strong>Lifetime</strong></td>
+          <td>Exists only during the upload HTTP request</td>
+          <td>Lives as long as your code holds a reference</td>
+        </tr>
+        <tr>
+          <td><strong>Storage-aware?</strong></td>
+          <td>No — always tied to an HTTP multipart request</td>
+          <td>Yes — abstracts over disk, S3, URL, classpath</td>
+        </tr>
+        <tr>
+          <td><strong>Typical use</strong></td>
+          <td><code>@RequestParam MultipartFile file</code> in upload endpoint</td>
+          <td><code>ResponseEntity&lt;Resource&gt;</code> in streaming endpoint</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">One-line summary</div>
+        <p><code>MultipartFile</code> = uploaded file coming into the application. <code>Resource</code> = readable content leaving or being consumed by the application. This distinction is the reason upload APIs work with <code>MultipartFile</code>, while storage and streaming APIs work with <code>Resource</code>.</p>
+      </div>
+    </div>
+  </section>
   <!-- PAGE: metadata ─────────────────────────────
        Spring Boot > File Management > Metadata Modelling
   ─────────────────────────────────────────────── -->
@@ -3314,6 +3611,709 @@ String detectedType = tika.detect(video.getInputStream());
         <p>DTO validation is the process of verifying that incoming business data satisfies predefined rules before it enters the application, using Bean Validation annotations on DTO fields and the <code>@Valid</code> trigger on the controller parameter.</p>
       </div>
     </div>
+  </section>
+
+  <!-- PAGE: storage ──────────────────────────────
+       Spring Boot > File Management > Storage Abstraction
+  ─────────────────────────────────────────────── -->
+  <section class="page" id="page-storage">
+    <div class="breadcrumb"><span>Spring Boot</span><span class="sep">/</span><span>File Management</span></div>
+    <div class="page-title">Storage Abstraction</div>
+    <div class="page-desc">Separating where files live from how your business logic talks about them</div>
+
+    <!-- The core problem -->
+    <h2>The problem with naive storage</h2>
+    <p>The first instinct when handling a file upload is to write directly to disk using an absolute path. This works immediately — but it leaks infrastructure details into your business logic, which creates a cascade of problems the moment anything needs to change.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Naive — hardcoded path</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px">Files.copy(
+  file.getInputStream(),
+  Paths.get(<span class="s">"/Users/ishant/uploads/video.mp4"</span>)
+);</pre>
+          <p style="margin-top:10px;font-size:13px">Database row: <code>video_path = /Users/ishant/uploads/video.mp4</code></p>
+          <p style="font-size:13px">The moment you move to S3 — code changes, database changes, existing records become stale, APIs may break.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">Abstracted — storage key</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px">storageService.store(file);
+<span class="c">// returns: "videos/9f3ab21d.mp4"</span></pre>
+          <p style="margin-top:10px;font-size:13px">Database row: <code>storage_key = videos/9f3ab21d.mp4</code></p>
+          <p style="font-size:13px">Switch from disk to S3 to Azure — database row unchanged, business logic unchanged, only the implementation swaps.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Domain clarification -->
+    <h2>What your business actually manages</h2>
+    <p>Your application's domain is <strong>videos</strong>, not files on disk. The business cares about titles, descriptions, owners, visibility, and views. Where the bytes physically live is an infrastructure detail — it should not appear in your domain model.</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div style="color:var(--green);font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px">Domain concerns — belongs in DB</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:12px">
+            <span class="flow-box green" style="text-align:center">id · title · description</span>
+            <span class="flow-box green" style="text-align:center">owner · visibility · views</span>
+            <span class="flow-box green" style="text-align:center">storage_key &nbsp;<span style="color:var(--text3);font-size:10px">(opaque identifier)</span></span>
+            <span class="flow-box green" style="text-align:center">created_at · status</span>
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--red);font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px">Infrastructure concerns — never in DB</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:12px">
+            <span class="flow-box red" style="text-align:center">local_file_path</span>
+            <span class="flow-box red" style="text-align:center">s3_url · bucket_name</span>
+            <span class="flow-box red" style="text-align:center">azure_blob_container</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Storage key concept -->
+    <h2>The storage key concept</h2>
+    <p>A <strong>storage key</strong> is a stable, opaque identifier that represents a file's identity inside the storage system. It is not a filesystem path, not a URL, not an S3 bucket path. It is simply a unique name the storage layer uses to find the file — and it never changes regardless of where the file is physically moved.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-family:var(--mono);font-size:13px">
+        <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:center">
+          <div>
+            <div style="color:var(--text3);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Today — local disk</div>
+            <span class="flow-box" style="display:block;text-align:center">storage_key = <code>videos/9f3ab21d.mp4</code></span>
+            <div style="margin-top:8px;text-align:center;font-size:11.5px;color:var(--text3)">→ resolves to<br><code>uploads/videos/9f3ab21d.mp4</code></div>
+          </div>
+          <div style="text-align:center;color:var(--text3);font-size:20px">→</div>
+          <div>
+            <div style="color:var(--text3);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Tomorrow — AWS S3</div>
+            <span class="flow-box purple" style="display:block;text-align:center">storage_key = <code>videos/9f3ab21d.mp4</code></span>
+            <div style="margin-top:8px;text-align:center;font-size:11.5px;color:var(--text3)">→ resolves to<br><code>s3://video-bucket/videos/9f3ab21d.mp4</code></div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <span class="flow-box green" style="display:block;text-align:center">Database row unchanged &nbsp;·&nbsp; Business logic unchanged &nbsp;·&nbsp; Only implementation swaps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The interface -->
+    <h2>The StorageService interface</h2>
+    <p>Instead of calling <code>Files.copy()</code> or the AWS SDK directly everywhere, define one interface that the rest of the application depends on. The interface expresses <em>what</em> needs to happen — not <em>how</em> or <em>where</em>.</p>
+
+    <pre><span class="k">public interface</span> <span class="t">StorageService</span> {
+
+    <span class="c">/**
+     * Store a file. Returns the storage key that identifies
+     * this file within the storage system.
+     */</span>
+    String store(<span class="t">MultipartFile</span> file);
+
+    <span class="c">/**
+     * Load a file by its storage key as a Spring Resource
+     * (suitable for streaming to the client).
+     */</span>
+    <span class="t">Resource</span> load(String storageKey);
+
+    <span class="c">/**
+     * Permanently delete a file by its storage key.
+     */</span>
+    <span class="k">void</span> delete(String storageKey);
+}</pre>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Dependency Inversion Principle</div>
+        <p>The controller and service layers depend on <code>StorageService</code> — the abstraction. They have no knowledge of local disk, S3, or Azure Blob. High-level modules depend on abstractions, not implementations. This is a core SDE2 design discussion point.</p>
+      </div>
+    </div>
+
+    <!-- Implementations -->
+    <h2>Two implementations, one interface</h2>
+    <p>Both classes implement <code>StorageService</code>. The controller code calling <code>storageService.store(file)</code> is identical regardless of which implementation is injected by Spring.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07);border-color:var(--border)">LocalStorageService</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px"><span class="k">@Service</span>
+<span class="k">public class</span> <span class="t">LocalStorageService</span>
+        <span class="k">implements</span> <span class="t">StorageService</span> {
+
+  <span class="c">// store → Files.copy() to uploads/</span>
+  <span class="c">// load  → new FileSystemResource()</span>
+  <span class="c">// delete → Files.delete()</span>
+}</pre>
+          <p style="margin-top:8px;font-size:13px">Physical storage: <code>uploads/videos/</code> on the local filesystem. Good for development and testing.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--teal);background:rgba(45,212,191,0.07);border-color:var(--border)">S3StorageService</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px"><span class="k">@Service</span>
+<span class="k">public class</span> <span class="t">S3StorageService</span>
+        <span class="k">implements</span> <span class="t">StorageService</span> {
+
+  <span class="c">// store → s3Client.putObject()</span>
+  <span class="c">// load  → s3Client.getObject()</span>
+  <span class="c">// delete → s3Client.deleteObject()</span>
+}</pre>
+          <p style="margin-top:8px;font-size:13px">Physical storage: AWS S3 bucket. Zero changes to the controller or service layer.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- What API should expose -->
+    <h2>What the API should expose</h2>
+    <p>The same principle applies to API responses — never leak the physical storage location to clients. They need to know how to <em>access</em> the video, not where it is stored.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Wrong — leaks infrastructure</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px">&#123;
+  <span class="s">"path"</span>: <span class="s">"/Users/ishant/uploads/video.mp4"</span>
+&#125;</pre>
+          <p style="margin-top:8px;font-size:13px">Exposes the server's internal directory structure. Breaks when storage moves.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">Correct — exposes capability</div>
+        <div class="compare-body">
+          <pre style="margin:0;border:none;padding:0;background:transparent;font-size:12px">&#123;
+  <span class="s">"id"</span>: 101,
+  <span class="s">"streamUrl"</span>: <span class="s">"/videos/101/stream"</span>
+&#125;</pre>
+          <p style="margin-top:8px;font-size:13px">Clients know how to access the video. Internal storage location can change freely.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benefits -->
+    <h2>Why this architecture pays off</h2>
+
+    <table>
+      <thead>
+        <tr><th>Benefit</th><th>What it means in practice</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Storage independence</strong></td>
+          <td>Swap Local → S3 → Azure Blob by changing one Spring bean. Controller and service code untouched.</td>
+        </tr>
+        <tr>
+          <td><strong>Testability</strong></td>
+          <td>Inject a <code>FakeStorageService</code> in tests. No real files needed, no disk I/O, no AWS credentials.</td>
+        </tr>
+        <tr>
+          <td><strong>Maintainability</strong></td>
+          <td>Storage logic is isolated inside one class. Business logic remains clean and does not know about buckets or paths.</td>
+        </tr>
+        <tr>
+          <td><strong>Scalability</strong></td>
+          <td>Migrate from a single server to cloud storage without redesigning APIs or changing database schema.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Four layers mental model -->
+    <h2>The four-layer mental model</h2>
+    <p>Every file upload system should be thought of as four distinct layers. Each layer knows only about the one immediately below it.</p>
+
+    <div class="diagram">
+      <div class="flow-down">
+        <span class="flow-box accent" style="display:block;text-align:center">① API Layer &nbsp;<span style="color:var(--text3);font-size:11px;font-weight:400">Controller — receives MultipartFile + DTO, returns response</span></span><br>↓<br>
+        <span class="flow-box" style="display:block;text-align:center">② Metadata Layer &nbsp;<span style="color:var(--text3);font-size:11px;font-weight:400">VideoService + Database — stores id, title, storage_key, status...</span></span><br>↓<br>
+        <span class="flow-box purple" style="display:block;text-align:center">③ Storage Abstraction Layer &nbsp;<span style="color:var(--text3);font-size:11px;font-weight:400">StorageService interface — store / load / delete</span></span><br>↓<br>
+        <span class="flow-box" style="display:block;text-align:center">④ Physical Storage Layer &nbsp;<span style="color:var(--text3);font-size:11px;font-weight:400">LocalStorageService · S3StorageService · AzureStorageService</span></span>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">The rule</div>
+        <p>Layers ①, ②, and ③ know nothing about where bytes physically live. Only layer ④ knows about buckets, paths, and cloud SDKs. The rest of the application depends exclusively on the <code>StorageService</code> abstraction.</p>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">One sentence summary</div>
+        <p>Storage abstraction means the application talks to a <code>StorageService</code> interface rather than directly to a filesystem or cloud SDK — so that storage can be swapped, tested, or scaled without touching business logic.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE: filters ──────────────────────────────────────────────── -->
+  <section class="page" id="page-filters">
+    <div class="breadcrumb"><span>Spring Boot</span><span class="sep">/</span><span>Filters &amp; Interceptors</span></div>
+    <div class="page-title">Filters</div>
+    <div class="page-desc">Intercepting every HTTP request before it reaches your controller — in one place.</div>
+
+    <h2>The story so far — setting the stage</h2>
+    <p>When a browser sends an HTTP request, Tomcat receives it as raw bytes. Tomcat's job is to hand it to a Servlet for processing. In a Spring Boot app there is exactly one Servlet — the <code>DispatcherServlet</code>. It receives the request, figures out which <code>@RestController</code> method to call based on the URL, and routes it there.</p>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">Browser</span>
+        <span>→</span>
+        <span class="flow-box">Tomcat</span>
+        <span>→</span>
+        <span class="flow-box">DispatcherServlet</span>
+        <span>→</span>
+        <span class="flow-box green">@RestController</span>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">DispatcherServlet IS an HttpServlet</div>
+        <p>Spring just extended the plain <code>HttpServlet</code> and added routing intelligence on top. It is the same concept — just smarter.</p>
+      </div>
+    </div>
+
+    <h2>The problem filters solve</h2>
+    <p>Suppose you want to check for a valid JWT token on every request, or log every incoming URL. You could write that code inside every controller — but that means copy-pasting the same logic everywhere. Instead, you intercept the request <em>before</em> it reaches any controller and handle it once, in one place. That is what a Filter does.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🚪</div>
+      <div class="callout-body">
+        <div class="callout-title">The bouncer analogy</div>
+        <p>Think of your app as a nightclub. <strong>Tomcat</strong> is the building. <strong>Filters</strong> are the bouncers at the entrance — they check everyone going in and coming out before anyone reaches the dance floor. <strong>DispatcherServlet</strong> is the event manager inside. <strong>Controllers</strong> are the dance floor — your actual business logic. Bouncers don't care what's happening inside. They only operate at the door.</p>
+      </div>
+    </div>
+
+    <h2>Where filters sit in the full picture</h2>
+    <p>The original diagram from the lecture shows two levels. The top shows the basic flow — request hits Tomcat, Tomcat hands it to DispatcherServlet, which routes it to the controller. The bottom shows the expanded view — filters sit between Tomcat and the Servlet, forming a chain. Each filter can pass the request forward or block it entirely.</p>
+
+    <div class="diagram">
+      <div style="font-size:12.5px;color:var(--text2);margin-bottom:8px;text-align:center">Servlet Container</div>
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;margin-bottom:16px">
+        <span class="flow-box accent">Request</span>
+        <span>→</span>
+        <span class="flow-box">Tomcat</span>
+        <span>→</span>
+        <span class="flow-box red">Filter Chain</span>
+        <span>→</span>
+        <span class="flow-box">DispatcherServlet</span>
+        <span>→</span>
+        <span class="flow-box">Interceptors</span>
+        <span>→</span>
+        <span class="flow-box green">Controller</span>
+      </div>
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box green">Controller</span>
+        <span>→</span>
+        <span class="flow-box">Interceptors</span>
+        <span>→</span>
+        <span class="flow-box">DispatcherServlet</span>
+        <span>→</span>
+        <span class="flow-box red">Filter Chain</span>
+        <span>→</span>
+        <span class="flow-box">Tomcat</span>
+        <span>→</span>
+        <span class="flow-box accent">Response</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Request goes in left to right. Response unwinds right to left — same path, opposite direction.</div>
+    </div>
+
+    <h2>Single responsibility — why not just do it in the Servlet?</h2>
+    <p>A Servlet technically <em>can</em> reject or modify requests. Nothing stops it. But that would mean the Servlet is doing two jobs — routing AND auth-checking. Filters exist so each layer has one clear responsibility.</p>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail" style="color:var(--text2);background:var(--bg3)">Without filters</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>DispatcherServlet does routing + auth checking + logging + CORS. Bloated and hard to maintain.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">With filters</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Filter</strong> → auth, logging, CORS<br><strong>Servlet</strong> → routing to controller<br><strong>Controller</strong> → business logic</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>The Filter interface — bare minimum</h2>
+    <p>A filter is a Java class that implements <code>Filter</code> and overrides one method — <code>doFilter()</code>. The most important line inside it is <code>chain.doFilter()</code> — think of it as passing the relay race baton to the next filter. If you don't call it, the request stops right there. No controller ever sees it.</p>
+
+    <pre><span class="k">public class</span> <span class="a">MyFilter</span> <span class="k">implements</span> Filter {
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> doFilter(ServletRequest request,
+                         ServletResponse response,
+                         FilterChain chain) <span class="k">throws</span> IOException, ServletException {
+
+        <span class="c">// runs BEFORE the request goes further (on the way IN)</span>
+        System.out.println(<span class="s">"request coming in"</span>);
+
+        <span class="c">// pass the baton — without this, request is blocked here</span>
+        chain.doFilter(request, response);
+
+        <span class="c">// runs AFTER the response comes back (on the way OUT)</span>
+        System.out.println(<span class="s">"response going out"</span>);
+    }
+}</pre>
+
+    <h2>The call stack — how backtracking works</h2>
+    <p>This is the key mental model. Code <em>before</em> <code>chain.doFilter()</code> runs on the way in. Code <em>after</em> runs on the way back out — exactly like recursion unwinding. Filter1 is the outermost frame — it runs first going in, and last coming out.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box red">Filter1 — pre (code before chain.doFilter)</span><br>↓<br>
+        <span class="flow-box red" style="margin-left:24px">Filter2 — pre (code before chain.doFilter)</span><br>↓<br>
+        <span class="flow-box accent" style="margin-left:48px">DispatcherServlet — routes to controller</span><br>↓<br>
+        <span class="flow-box green" style="margin-left:72px">Controller — builds response</span><br>
+        <span style="margin-left:72px;color:var(--text3);font-size:11px">↓ response ready — stack unwinds ↓</span><br>
+        <span class="flow-box accent" style="margin-left:48px">DispatcherServlet — done</span><br>↓<br>
+        <span class="flow-box" style="margin-left:24px">Filter2 — post (code after chain.doFilter)</span><br>↓<br>
+        <span class="flow-box">Filter1 — post (code after chain.doFilter)</span><br>↓<br>
+        <span class="flow-box green">Response sent to browser</span>
+      </div>
+    </div>
+
+    <h2>Registering a filter</h2>
+    <p>There are two scenarios depending on whether your filter needs to talk to Spring Security or not.</p>
+
+    <h3>Non-security filters — just use @Component</h3>
+    <p>When Spring Boot starts, it scans all <code>@Component</code> classes. When it finds one that implements <code>Filter</code>, it automatically registers it with Tomcat's filter chain. You don't need to do anything else.</p>
+
+    <pre><span class="a">@Component</span>
+<span class="k">public class</span> <span class="a">LoggingFilter</span> <span class="k">implements</span> Filter {
+
+    <span class="a">@Override</span>
+    <span class="k">public void</span> doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            <span class="k">throws</span> IOException, ServletException {
+
+        System.out.println(<span class="s">"request coming in"</span>);
+        chain.doFilter(request, response);
+        System.out.println(<span class="s">"response going out"</span>);
+    }
+}</pre>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">How does @Component auto-register it?</div>
+        <p>Spring Boot's auto-configuration (via <code>ServletWebServerFactoryAutoConfiguration</code>) scans all beans in the ApplicationContext, finds beans implementing <code>Filter</code>, and registers them with embedded Tomcat automatically. It is not magic — it is Spring Boot doing the boilerplate for you.</p>
+      </div>
+    </div>
+
+    <h3>Security filters — use SecurityFilterChain</h3>
+    <p>Spring Security has its own internal filter chain — a separate chain that sits inside Tomcat's chain as a single filter called <code>DelegatingFilterProxy</code>. If you put a JWT filter with just <code>@Component</code>, it runs outside Spring Security's chain and cannot communicate with it — roles and auth won't work.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box">Tomcat's chain</span><br>↓<br>
+        <span class="flow-box">LoggingFilter (@Component)</span><br>↓<br>
+        <span class="flow-box red">DelegatingFilterProxy ← Spring Security's entire chain appears as ONE filter here</span><br>
+        <div style="margin-left:32px;margin-top:4px;margin-bottom:4px">
+          <span class="flow-box" style="font-size:11.5px">→ jwtAuthFilter</span><br>
+          <span class="flow-box" style="font-size:11.5px">→ UsernamePasswordAuthenticationFilter</span><br>
+          <span class="flow-box" style="font-size:11.5px">→ ... other security filters</span>
+        </div>
+        <span class="flow-box accent">DispatcherServlet</span>
+      </div>
+    </div>
+
+    <pre><span class="a">@Configuration</span>
+<span class="a">@EnableWebSecurity</span>
+<span class="k">public class</span> <span class="a">SecurityConfig</span> {
+
+    <span class="a">@Autowired</span>
+    <span class="k">private</span> JwtAuthFilter jwtAuthFilter;
+
+    <span class="a">@Bean</span>
+    <span class="k">public</span> SecurityFilterChain securityFilterChain(HttpSecurity http) <span class="k">throws</span> Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(<span class="s">"/auth/**"</span>).permitAll()  <span class="c">// public URLs — no token needed</span>
+                .anyRequest().authenticated()              <span class="c">// everything else needs JWT</span>
+            )
+            <span class="c">// run jwtAuthFilter BEFORE Spring Security's default filter</span>
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+        <span class="k">return</span> http.build();
+    }
+}</pre>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Why addFilterBefore?</div>
+        <p>Spring Security's default <code>UsernamePasswordAuthenticationFilter</code> expects username + password. For JWT apps, your filter needs to run first — validate the token, mark the user as authenticated — so Spring Security's filter sees an already-authenticated user and steps aside.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail" style="color:var(--text2);background:var(--bg3)">@Component only</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Registers in Tomcat's chain. Fine for logging, timing, CORS. Cannot communicate with Spring Security.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">SecurityFilterChain</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Registers inside Spring Security's chain. Required for JWT auth, roles, and anything that needs to set authentication context.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>OncePerRequestFilter — use this in real projects</h2>
+    <p>In some cases Tomcat can call the same filter twice for one logical request — for example when a controller does an internal forward using <code>RequestDispatcher.forward()</code>. This causes a brand new dispatch cycle starting from Tomcat, so your filter fires again.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box accent">Browser → /original</span><br>↓<br>
+        <span class="flow-box red">Filter runs — 1st time</span><br>↓<br>
+        <span class="flow-box">Controller internally forwards to /forwarded</span><br>↓<br>
+        <span class="flow-box red">Filter runs — 2nd time ← problem with plain Filter</span><br>↓<br>
+        <span class="flow-box green">Response</span>
+      </div>
+    </div>
+
+    <p><code>OncePerRequestFilter</code> solves this by tracking whether it already ran (using a request attribute) and skipping the second execution. You implement <code>doFilterInternal()</code> instead of <code>doFilter()</code> — and your parameters are already typed as <code>HttpServletRequest</code> and <code>HttpServletResponse</code>, no manual casting needed.</p>
+
+    <pre><span class="a">@Component</span>
+<span class="k">public class</span> <span class="a">LoggingFilter</span> <span class="k">extends</span> OncePerRequestFilter {
+
+    <span class="a">@Override</span>
+    <span class="k">protected void</span> doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) <span class="k">throws</span> ServletException, IOException {
+
+        System.out.println(<span class="s">"runs exactly once"</span>);
+        chain.doFilter(request, response);
+    }
+
+    <span class="c">// skip this filter entirely for public URLs</span>
+    <span class="a">@Override</span>
+    <span class="k">protected boolean</span> shouldNotFilter(HttpServletRequest request) {
+        <span class="k">return</span> request.getServletPath().startsWith(<span class="s">"/public/"</span>);
+    }
+}</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail" style="color:var(--text2);background:var(--bg3)">Plain Filter</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Can run multiple times on internal forwards. Manual cast to <code>HttpServletRequest</code> needed. No <code>shouldNotFilter()</code>.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">OncePerRequestFilter</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Guaranteed single execution. Already typed as <code>HttpServletRequest</code>. Clean URL whitelisting via <code>shouldNotFilter()</code>. Use this always.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>The complete JWT filter</h2>
+    <p>This is the full picture — every line maps to something you already understand.</p>
+
+    <pre><span class="a">@Component</span>
+<span class="k">public class</span> <span class="a">JwtAuthFilter</span> <span class="k">extends</span> OncePerRequestFilter {
+
+    <span class="a">@Autowired</span>
+    <span class="k">private</span> JwtService jwtService;
+
+    <span class="a">@Override</span>
+    <span class="k">protected void</span> doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) <span class="k">throws</span> ServletException, IOException {
+
+        <span class="c">// 1. read the token from Authorization header</span>
+        String authHeader = request.getHeader(<span class="s">"Authorization"</span>);
+
+        <span class="c">// 2. no token? just move on — Spring Security will reject if needed</span>
+        <span class="k">if</span> (authHeader == <span class="k">null</span> || !authHeader.startsWith(<span class="s">"Bearer "</span>)) {
+            chain.doFilter(request, response);
+            <span class="k">return</span>;
+        }
+
+        <span class="c">// 3. strip "Bearer " prefix to get the raw token</span>
+        String token = authHeader.substring(<span class="a">7</span>);
+
+        <span class="c">// 4. validate the token using your JwtService</span>
+        <span class="k">if</span> (jwtService.isValid(token)) {
+
+            <span class="c">// 5. get username from token</span>
+            String username = jwtService.extractUsername(token);
+
+            <span class="c">// 6. write on the SecurityContextHolder whiteboard</span>
+            <span class="c">//    tells Spring Security "this user is authenticated"</span>
+            UsernamePasswordAuthenticationToken auth =
+                <span class="k">new</span> UsernamePasswordAuthenticationToken(username, <span class="k">null</span>, List.of());
+
+            SecurityContextHolder.getContext().setAuthentication(auth);
+        }
+
+        <span class="c">// 7. pass request forward regardless</span>
+        chain.doFilter(request, response);
+    }
+
+    <span class="c">// skip JWT check for login and signup endpoints</span>
+    <span class="a">@Override</span>
+    <span class="k">protected boolean</span> shouldNotFilter(HttpServletRequest request) {
+        <span class="k">return</span> request.getServletPath().startsWith(<span class="s">"/auth/"</span>);
+    }
+}</pre>
+
+    <h2>SecurityContextHolder — the per-request whiteboard</h2>
+    <p><code>SecurityFilterChain</code> is a rulebook — it defines which URLs need auth. <code>SecurityContextHolder</code> is the runtime whiteboard — it holds who the current authenticated user is for this specific request. Your JWT filter writes on it after validating the token. Spring Security then reads it to decide whether to allow or reject. Without writing to it, Spring Security sees no authenticated user even if the JWT was perfectly valid.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box accent">Request arrives with JWT token</span><br>↓<br>
+        <span class="flow-box red">JwtAuthFilter validates token → writes user to SecurityContextHolder</span><br>↓<br>
+        <span class="flow-box">UsernamePasswordAuthenticationFilter → sees user already authenticated → steps aside</span><br>↓<br>
+        <span class="flow-box green">Controller — user is authenticated, request allowed</span>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">UsernamePasswordAuthenticationToken is just a container</div>
+        <p>Don't let the name mislead you. In a JWT flow you are not validating a password — you are reusing this class purely as a holder object to store the authenticated user in <code>SecurityContextHolder</code>. Credentials are <code>null</code> because the JWT already proved identity. Think of it as a poorly-named envelope.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">SecurityContextHolder is wiped after every request</div>
+        <p>It is per-request, per-thread storage. Every request must validate its JWT and write to the whiteboard again. Nothing carries over between requests — that is what makes JWT stateless.</p>
+      </div>
+    </div>
+
+    <h2>Important gotcha — @Component and Spring Security</h2>
+    <p>The notes above say <code>@Component</code> alone is enough for non-security filters. That is only true if Spring Security dependency is <strong>not</strong> in your project. If you have <code>spring-boot-starter-security</code> in your <code>pom.xml</code>, Spring Security's default behaviour kicks in and blocks every request before your filter even runs — even a plain logging filter.</p>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Confirmed by experiment</div>
+        <p>A <code>@Component</code> logging filter with Spring Security present produced no console output at all — the request never reached the filter. Adding a <code>SecurityFilterChain</code> bean with <code>anyRequest().permitAll()</code> immediately fixed it.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail" style="color:var(--text2);background:var(--bg3)">Spring Security present, no SecurityFilterChain bean</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Default behaviour blocks everything. Your <code>@Component</code> filter never runs. Every request returns 401 or redirects to login form.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">SecurityFilterChain bean present</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Your rules take over. <code>@Component</code> filters run fine. Even a logging filter needs this bean to exist in the project.</p>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// Minimum SecurityFilterChain needed — even for a plain logging filter</span>
+<span class="c">// when spring-boot-starter-security is in your pom.xml</span>
+<span class="a">@Bean</span>
+<span class="k">public</span> SecurityFilterChain securityFilterChain(HttpSecurity http) <span class="k">throws</span> Exception {
+    http
+        .csrf(csrf -> csrf.disable())
+        .authorizeHttpRequests(auth -> auth
+            .anyRequest().permitAll()  <span class="c">// allow everything — for testing only</span>
+        );
+    <span class="k">return</span> http.build();
+}</pre>
+
+    <h2>@EnableWebSecurity</h2>
+    <p>Tells Spring to enable its web security support and hand control to your <code>SecurityFilterChain</code> bean instead of using defaults. Without it, Spring Security still runs but with its own default configuration — blocks everything and shows a login form.</p>
+    <p>In Spring Boot 3+ it is technically optional because Spring Boot auto-detects your <code>SecurityFilterChain</code> bean. But it is kept as good practice to be explicit about your intent.</p>
+
+    <h2>UsernamePasswordAuthenticationFilter — just a position marker</h2>
+    <p>When you write <code>addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)</code> you are not configuring <code>UsernamePasswordAuthenticationFilter</code> in any way. You are just using it as a <strong>reference point</strong> — saying "put my filter just before this one in the chain." It comes from the <code>spring-boot-starter-security</code> dependency you already have. You never write or touch this class yourself.</p>
+
+    <pre><span class="c">// UsernamePasswordAuthenticationFilter.class is just a position reference</span>
+.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+<span class="c">//                  ↑                           ↑</span>
+<span class="c">//            your filter              "before this position"</span></pre>
+
+    <h2>Why 403 happens when SecurityContextHolder is empty</h2>
+    <p>If your filter runs but does not write to <code>SecurityContextHolder</code> — maybe the token is missing or invalid — Spring Security checks the whiteboard, finds nothing, and returns 403 Forbidden. The filter running does not mean the request is allowed. The whiteboard must be written to.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box">JwtAuthFilter runs — prints header, calls chain.doFilter()</span><br>↓<br>
+        <span class="flow-box red">SecurityContextHolder is empty — nothing was written</span><br>↓<br>
+        <span class="flow-box red">Spring Security sees no authenticated user</span><br>↓<br>
+        <span class="flow-box red">403 Forbidden</span>
+      </div>
+    </div>
+
+    <h2>shouldNotFilter() vs requestMatchers() — two different layers</h2>
+    <p>These look like they do the same thing but they operate at completely different levels.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="background:var(--bg3);color:var(--text2)">shouldNotFilter()</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Filter layer. Controls whether your filter <strong>runs at all</strong> for a URL. If true, the filter is skipped entirely — no code executes.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">requestMatchers().permitAll()</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Spring Security layer. Controls whether Spring Security <strong>allows the request</strong>. The filter still runs — Spring Security just doesn't block it.</p>
+        </div>
+      </div>
+    </div>
+
+    <p>You need <code>requestMatchers("/auth/**").permitAll()</code> regardless — without it Spring Security blocks <code>/auth/**</code> even if the filter does nothing. <code>shouldNotFilter()</code> is a purely optional optimisation on top — useful when your filter does heavy work like DB lookups that you don't want running on public endpoints.</p>
+
+    <div class="diagram">
+      <div class="flow-down" style="font-size:12.5px">
+        <span class="flow-box accent">Request to /auth/login</span><br>↓<br>
+        <span class="flow-box">shouldNotFilter() → true → filter skipped entirely</span><br>↓<br>
+        <span class="flow-box">Spring Security checks requestMatchers → permitAll → allowed</span><br>↓<br>
+        <span class="flow-box green">Controller</span>
+      </div>
+    </div>
+
+    <h2>Quick reference</h2>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="background:var(--bg3);color:var(--text2)">Concept</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><code>Filter</code></p>
+          <p><code>OncePerRequestFilter</code></p>
+          <p><code>@Component</code></p>
+          <p><code>SecurityFilterChain</code></p>
+          <p><code>SecurityContextHolder</code></p>
+          <p><code>addFilterBefore</code></p>
+          <p><code>shouldNotFilter()</code></p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">What it does</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Base interface — intercepts requests</p>
+          <p>Extends Filter — guaranteed single run per request</p>
+          <p>Auto-registers in Tomcat's chain</p>
+          <p>Registers inside Spring Security's chain</p>
+          <p>Per-request whiteboard — stores authenticated user</p>
+          <p>Positions your filter before a Spring Security filter</p>
+          <p>Skips the filter for whitelisted URLs</p>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- PAGE: placeholder ──────────────────────────
