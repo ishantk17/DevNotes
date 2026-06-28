@@ -336,6 +336,9 @@
             <svg class="c-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 3 11 8 6 13"/></svg>
           </button>
           <div class="cat-body">
+            <button class="nav-item" onclick="nav('api-design','System Design','HLD')"><span class="pip"></span>API Design</button>
+            <button class="nav-item" onclick="nav('distributed-transactions','System Design','HLD')"><span class="pip"></span>Distributed Transactions</button>
+            <button class="nav-item" onclick="nav('sharding','System Design','HLD')"><span class="pip"></span>Sharding</button>
             <button class="nav-item" onclick="nav('placeholder','System Design','HLD')"><span class="pip"></span>Load Balancing <span class="soon">soon</span></button>
             <button class="nav-item" onclick="nav('placeholder','System Design','HLD')"><span class="pip"></span>Caching <span class="soon">soon</span></button>
             <button class="nav-item" onclick="nav('placeholder','System Design','HLD')"><span class="pip"></span>CAP Theorem <span class="soon">soon</span></button>
@@ -507,6 +510,17 @@
         <svg class="d-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 3 11 8 6 13"/></svg>
       </button>
       <div class="domain-body">
+
+        <div class="category" id="cat-db-fundamentals">
+          <button class="cat-header open" onclick="toggleCat('cat-db-fundamentals')">
+            <span>Fundamentals</span>
+            <svg class="c-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 3 11 8 6 13"/></svg>
+          </button>
+          <div class="cat-body open">
+            <button class="nav-item" onclick="nav('db-fundamentals','Databases','Fundamentals')"><span class="pip"></span>Database Fundamentals</button>
+            <button class="nav-item" onclick="nav('database-keys','Databases','Fundamentals')"><span class="pip"></span>Database Keys</button>
+          </div>
+        </div>
 
         <div class="category" id="cat-sql">
           <button class="cat-header" onclick="toggleCat('cat-sql')">
@@ -4316,6 +4330,2373 @@ String detectedType = tika.detect(video.getInputStream());
 
   </section>
 
+  <!-- PAGE: api-design ───────────────────────────────────────────── -->
+  <section class="page" id="page-api-design">
+    <div class="breadcrumb"><span>System Design</span><span class="sep">/</span><span>HLD</span></div>
+    <div class="page-title">API Design</div>
+    <div class="page-desc">The contract between systems — how software components agree to talk to each other.</div>
+
+    <!-- ═══ 1. WHAT IS AN API ═══ -->
+    <h2>What is an API?</h2>
+    <p>An <strong>API (Application Programming Interface)</strong> defines how software components should interact. It is a <strong>contract</strong> that specifies three things: what requests can be made, how to make them, and what responses to expect.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🍽️</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — the restaurant menu</div>
+        <p>You (the client) don't walk into the kitchen and cook your own food. You read the <strong>menu</strong> — it tells you what you can order, how to order it, and what you'll receive. The kitchen (server) can change its recipes entirely as long as the dish still matches what the menu promised. The menu is the API.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">Client</span>
+        <span>── Request ──→</span>
+        <span class="flow-box purple">API</span>
+        <span>──→</span>
+        <span class="flow-box green">Server</span>
+      </div>
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;margin-top:8px">
+        <span class="flow-box accent">Client</span>
+        <span>←── Response ──</span>
+        <span class="flow-box purple">API</span>
+        <span>←──</span>
+        <span class="flow-box green">Server</span>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Abstraction Mechanism</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Hides implementation details while exposing functionality. The client never sees your database queries, internal logic, or infrastructure — only the exposed surface.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Service Boundaries</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Defines clear interfaces between system components. Each service owns its contract — and can refactor its internals freely without breaking any caller.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 2. CORE API STYLES ═══ -->
+    <h2>The 3 core API styles</h2>
+    <p>Every API you encounter in a backend interview falls into one of these three styles. They differ in how they model communication — not in what they can do.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">REST</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Resource-based.</strong> Organised around resources using HTTP methods (GET, POST, PUT, DELETE, PATCH).</p>
+          <p><strong>Stateless.</strong> Each request contains all information needed — no session stored on the server.</p>
+          <p><strong>Standardised methods.</strong> HTTP verbs carry the meaning of the operation.</p>
+          <p style="color:var(--accent);font-size:12px;margin-top:8px">Most common API style. Best for: Web &amp; Mobile apps.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">GraphQL</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Query language.</strong> Clients request exactly what they need — no over-fetching, no under-fetching.</p>
+          <p><strong>Single endpoint.</strong> One URL handles all operations.</p>
+          <p><strong>Operations:</strong> Query (read), Mutation (write), Subscription (real-time).</p>
+          <p style="color:var(--purple);font-size:12px;margin-top:8px">Minimal round trips. Best for: Complex UIs.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">⚡</div>
+      <div class="callout-body">
+        <div class="callout-title">gRPC — the third style</div>
+        <p><strong>Protocol Buffers</strong> — binary serialisation with schema definition (smaller and faster than JSON). <strong>Service definition</strong> — methods defined as RPCs in <code>.proto</code> files. <strong>Communication types</strong> — Unary, Server Streaming, Client Streaming, Bidirectional Streaming. High performance. Best for: Microservices.</p>
+      </div>
+    </div>
+
+    <!-- ═══ 3. REST DEEP DIVE ═══ -->
+    <h2>REST — what do "resource-based" and "stateless" actually mean?</h2>
+
+    <div class="callout info">
+      <div class="callout-icon">📦</div>
+      <div class="callout-body">
+        <div class="callout-title">Resource = a noun. HTTP method = the verb.</div>
+        <p>A resource is any entity your system manages — a user, a video, a comment, an order. In REST, URLs are named after <em>things</em> (nouns), not actions. The HTTP method tells the server what to <em>do</em> to that thing. So <code>DELETE /videos/42</code> means "delete the video resource whose id is 42" — not a URL called <code>/deleteVideo</code>.</p>
+      </div>
+    </div>
+
+    <pre><span class="c">// Resource = "video". Method = the action.</span>
+<span class="k">GET</span>    /api/v1/videos        <span class="c">// list all videos (read)</span>
+<span class="k">GET</span>    /api/v1/videos/42     <span class="c">// get one specific video</span>
+<span class="k">POST</span>   /api/v1/videos        <span class="c">// create a new video</span>
+<span class="k">PUT</span>    /api/v1/videos/42     <span class="c">// replace video 42 entirely</span>
+<span class="k">PATCH</span>  /api/v1/videos/42     <span class="c">// update only some fields of video 42</span>
+<span class="k">DELETE</span> /api/v1/videos/42     <span class="c">// delete video 42</span></pre>
+
+    <div class="callout info">
+      <div class="callout-icon">🧠</div>
+      <div class="callout-body">
+        <div class="callout-title">Stateless — the server has no memory of you</div>
+        <p>Every request must carry all context needed to process it. The server does not remember "this user was on page 2 last time" or "this user logged in 5 minutes ago." This is why you send <code>Authorization: Bearer &lt;token&gt;</code> on <em>every</em> request — the server has no session to look you up in.</p>
+      </div>
+    </div>
+
+    <!-- ═══ 4. REST vs GRAPHQL ═══ -->
+    <h2>REST vs GraphQL</h2>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">REST</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Resource-based endpoints</p>
+          <p>Multiple requests for related data</p>
+          <p>HTTP methods define operations</p>
+          <p>Fixed response structures (server decides)</p>
+          <p>Explicit versioning (<code>/v1/</code>, <code>/v2/</code>)</p>
+          <p>Built-in HTTP caching</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">GraphQL</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Single endpoint for all operations</p>
+          <p>Single request for precise data</p>
+          <p>Query language defines operations</p>
+          <p>Client specifies response structure</p>
+          <p>Schema evolution without versioning</p>
+          <p>Application-level caching (harder)</p>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// REST — 3 separate requests, each with a fixed response shape</span>
+<span class="k">GET</span> /api/v1/users/123
+<span class="k">GET</span> /api/v1/users/123/posts
+<span class="k">GET</span> /api/v1/users/123/followers
+
+<span class="c">// GraphQL — 1 request. Client asks for exactly what it needs.</span>
+query {
+  user(id: <span class="s">"123"</span>) {
+    name
+    posts { title, content }
+    followers { name }
+  }
+}</pre>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Over-fetching vs Under-fetching — REST's weakness</div>
+        <p><strong>Over-fetching:</strong> REST returns fixed fields. A mobile screen showing only a video thumbnail still receives the full payload (title, description, viewCount, tags, …). <strong>Under-fetching:</strong> One REST endpoint may not return enough — so you make 2–3 more requests. GraphQL eliminates both problems by letting the client declare exactly what it needs.</p>
+      </div>
+    </div>
+
+    <!-- ═══ 5. DESIGN PRINCIPLES ═══ -->
+    <h2>The 4 key API design principles</h2>
+    <p>In a system design interview, naming endpoints is the easy part. The interviewer expects you to reason through these four dimensions proactively.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">1. Consistency</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Same naming style, same error shape, same pagination pattern across all endpoints. If one returns <code>{ "data": [...] }</code>, they all should. Inconsistency forces every consumer to write different handling code per endpoint.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">2. Simplicity</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Expose only what consumers need. Every extra response field is a public commitment — once clients depend on it, removing it is a breaking change. Design the minimum viable surface area.</p>
+        </div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">3. Security</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Authentication (who are you?) and authorisation (what can you do?) are design decisions — not afterthoughts. In interviews: state which endpoints are public vs protected and what token strategy you use.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--red);background:rgba(248,113,113,0.07)">4. Performance</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Think about payload size, pagination, and caching. Always ask: what happens at 10M rows? What happens under 10,000 concurrent clients? An API that works at 1K rows may time out at scale.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 6. PROTOCOLS INFLUENCE API ═══ -->
+    <h2>How protocols influence API design</h2>
+    <p>A <strong>protocol</strong> is the set of rules for how bytes travel between machines. The protocol you choose directly constrains and enables what your API can do. All API protocols live in the <strong>Application Layer</strong> of the OSI model — sitting on top of TCP/IP.</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;font-size:13px">
+        <div style="background:var(--bg2);border:1px solid var(--accent);border-radius:8px;padding:12px">
+          <div style="color:var(--accent);font-family:var(--mono);font-size:11px;margin-bottom:8px;text-transform:uppercase">Protocols</div>
+          <span class="flow-box" style="display:block;margin:4px 0">HTTP / HTTPS</span>
+          <span class="flow-box" style="display:block;margin:4px 0">Status Codes</span>
+          <span class="flow-box" style="display:block;margin:4px 0">WebSockets</span>
+          <span class="flow-box" style="display:block;margin:4px 0">gRPC</span>
+        </div>
+        <div style="color:var(--text2);font-size:12px;text-align:center">Influences<br>──→</div>
+        <div style="background:var(--bg2);border:1px solid var(--purple);border-radius:8px;padding:12px">
+          <div style="color:var(--purple);font-family:var(--mono);font-size:11px;margin-bottom:8px;text-transform:uppercase">API Design</div>
+          <span class="flow-box purple" style="display:block;margin:4px 0">RESTful APIs</span>
+          <span class="flow-box purple" style="display:block;margin:4px 0">CRUD Operations</span>
+          <span class="flow-box purple" style="display:block;margin:4px 0">GraphQL</span>
+          <span class="flow-box purple" style="display:block;margin:4px 0">Real-time APIs</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Protocol choice affects API structure, performance, and capabilities.</div>
+    </div>
+
+    <!-- ═══ 7. HTTP ═══ -->
+    <h2>HTTP (Hypertext Transfer Protocol)</h2>
+    <p>HTTP is the protocol REST is built on. Every REST call is an HTTP request. A request has a <strong>method + URL</strong>, <strong>headers</strong> (metadata), and an optional <strong>body</strong>. The server replies with a <strong>status code</strong>, headers, and a body.</p>
+
+    <pre><span class="c">// HTTP Request</span>
+<span class="k">GET</span> /api/products/123 HTTP/1.1
+Host: api.example.com
+Authorization: Bearer tk9382nf...
+
+<span class="c">// HTTP Response</span>
+HTTP/1.1 <span class="a">200</span> OK
+Content-Type: application/json
+Cache-Control: max-age=3600
+{ <span class="s">"id"</span>: 123, <span class="s">"price"</span>: 19.99 }</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">HTTP Methods</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong style="color:var(--green)">GET</strong> — Retrieve data. Read-only, safe to repeat (idempotent).</p>
+          <p><strong style="color:var(--accent)">POST</strong> — Create a new resource. Has a request body.</p>
+          <p><strong style="color:var(--amber)">PUT</strong> — Replace an entire resource. Send all fields.</p>
+          <p><strong style="color:var(--amber)">PATCH</strong> — Partial update. Send only the fields that changed.</p>
+          <p><strong style="color:var(--red)">DELETE</strong> — Remove the resource.</p>
+          <p style="color:var(--text3);font-size:12px;margin-top:6px">PUT vs PATCH: PUT overwrites everything. PATCH surgically updates only what you send.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Status Code families</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong style="color:var(--green)">2xx</strong> — Success. 200 OK · 201 Created · 204 No Content.</p>
+          <p><strong style="color:var(--accent)">3xx</strong> — Redirection. 301 Moved · 304 Not Modified.</p>
+          <p><strong style="color:var(--amber)">4xx</strong> — Client error. 400 Bad Request · 401 Unauthorised · 403 Forbidden · 404 Not Found · 429 Too Many Requests.</p>
+          <p><strong style="color:var(--red)">5xx</strong> — Server error. 500 Internal · 503 Unavailable.</p>
+          <p style="color:var(--text3);font-size:12px;margin-top:6px">401 vs 403: 401 = not authenticated (not logged in). 403 = authenticated but not authorised (logged in but no permission).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🔑</div>
+      <div class="callout-body">
+        <div class="callout-title">Common headers to know</div>
+        <p><code>Content-Type: application/json</code> — body format. <code>Authorization: Bearer &lt;token&gt;</code> — who you are. <code>Accept: application/json</code> — what format you want back. <code>Cache-Control: max-age=3600</code> — response may be cached for 1 hour. <code>User-Agent</code> — identifies the client software.</p>
+      </div>
+    </div>
+
+    <!-- ═══ 8. HTTPS ═══ -->
+    <h2>HTTPS — HTTP + TLS/SSL Encryption</h2>
+    <p>HTTPS = HTTP + TLS/SSL encryption. Plain HTTP sends everything as readable text — any network node between client and server can read or modify it. HTTPS wraps the entire exchange in a TLS tunnel, protecting data in transit from eavesdropping.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">✉️</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — a sealed envelope vs a postcard</div>
+        <p>HTTP is a postcard — anyone who handles it can read what's written. HTTPS is a sealed, tamper-evident envelope. Only the intended recipient can open it. And if someone tampers with it in transit, you can tell.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Benefits of HTTPS</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Data encryption</strong> — payload unreadable in transit.</p>
+          <p><strong>Data integrity</strong> — TLS includes a checksum; tampering is detectable.</p>
+          <p><strong>Authentication</strong> — TLS certificate proves the server is who it claims to be (not an impostor).</p>
+          <p><strong>SEO benefits</strong> — Google ranks HTTPS sites higher.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Risks without HTTPS</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Man-in-the-middle attacks</strong> — attacker sits between client and server, reads or modifies traffic.</p>
+          <p><strong>Data tampering</strong> — response modified before reaching the client.</p>
+          <p><strong>Information theft</strong> — JWTs, passwords, session cookies exposed as plain text.</p>
+          <p><strong>Loss of user trust</strong> — browsers mark plain HTTP as "Not Secure".</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 9. WEBSOCKETS ═══ -->
+    <h2>WebSockets — bidirectional real-time communication</h2>
+    <p>HTTP is <strong>pull-only</strong> — the client always starts the conversation. The server cannot tap the client on the shoulder and say "something changed." For chat apps, live notifications, or collaborative editing, this is a real problem.</p>
+    <p>The naive fix is <strong>HTTP polling</strong>: the client asks "any new data?" every few seconds — mostly getting empty responses, wasting bandwidth, and creating server load. WebSockets solve this with a <strong>persistent, bidirectional connection</strong>. One HTTP handshake upgrades the connection to WebSocket, and then both sides can send data freely at any time.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">HTTP Polling — disadvantages</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Increased latency</strong> — client waits for the next polling interval.</p>
+          <p><strong>Wasted bandwidth</strong> — empty responses sent repeatedly.</p>
+          <p><strong>Server resource overhead</strong> — thousands of repeated request-response cycles.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">WebSocket — advantages</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Real-time data</strong> — minimal latency, server pushes the moment data changes.</p>
+          <p><strong>Reduced bandwidth</strong> — one persistent connection, no repeated headers.</p>
+          <p><strong>Bidirectional</strong> — server and client both send messages freely.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px">
+        <div style="background:var(--bg2);border:1px solid var(--red);border-radius:8px;padding:12px">
+          <div style="color:var(--red);font-family:var(--mono);font-size:11px;margin-bottom:8px">HTTP POLLING</div>
+          <div>Client → "any new data?" → Server</div>
+          <div style="color:var(--text3);margin:3px 0">← "nope" (wasted trip)</div>
+          <div>Client → "any new data?" → Server</div>
+          <div style="color:var(--text3);margin:3px 0">← "nope" (wasted trip)</div>
+          <div>Client → "any new data?" → Server</div>
+          <div style="color:var(--green);margin:3px 0">← "yes, here it is"</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--green);border-radius:8px;padding:12px">
+          <div style="color:var(--green);font-family:var(--mono);font-size:11px;margin-bottom:8px">WEBSOCKET</div>
+          <div style="color:var(--accent)">Client → WebSocket handshake → Server</div>
+          <div style="color:var(--text3);margin:3px 0;font-style:italic">── persistent connection open ──</div>
+          <div style="color:var(--green)">Server → pushes data anytime</div>
+          <div style="color:var(--accent);margin:3px 0">Client → sends message anytime</div>
+          <div style="color:var(--green)">Server → pushes again</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">One handshake. Then both sides talk freely — no polling, no wasted trips.</div>
+    </div>
+
+    <!-- ═══ 10. AMQP ═══ -->
+    <h2>AMQP — Advanced Message Queuing Protocol</h2>
+    <p>AMQP is a protocol for <strong>asynchronous messaging</strong> between services. Instead of Service A calling Service B directly (tight coupling, synchronous), A publishes a message to a <strong>Message Broker</strong> (like RabbitMQ) and moves on. B picks it up when ready. The two services never talk directly.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">📮</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — postal system</div>
+        <p>You drop a letter in a postbox (Message Broker). You don't stand there waiting for the recipient to read it. The postbox holds it. The recipient picks it up when they're ready. If the recipient's office is closed today, the letter queues up and gets delivered tomorrow.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:10px;justify-content:center;font-size:13px;align-items:start">
+        <div style="text-align:center">
+          <span class="flow-box purple" style="display:block">Producer</span>
+          <span style="font-size:11px;color:var(--text3)">Web Services<br>Payment Systems</span>
+        </div>
+        <span style="margin-top:8px">── Publish ──→</span>
+        <div style="background:var(--bg2);border:1px solid var(--purple);border-radius:8px;padding:10px 14px;text-align:center">
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px">Message Broker</div>
+          <span class="flow-box" style="font-size:12px;display:block;margin:3px 0">Exchange</span>
+          <span class="flow-box" style="font-size:12px;display:block;margin:3px 0">Queues</span>
+          <span class="flow-box" style="font-size:12px;display:block;margin:3px 0">Message Routing</span>
+        </div>
+        <span style="margin-top:8px">── Consume ──→</span>
+        <div style="text-align:center">
+          <span class="flow-box purple" style="display:block">Consumer</span>
+          <span style="font-size:11px;color:var(--text3)">Order Processing<br>Notification Systems</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Exchange types</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Direct (1:1)</strong> — message routes to one specific queue. Like a direct email.</p>
+          <p><strong>Fanout (1:N)</strong> — broadcast to all bound queues. Like a newsletter — every subscriber gets it. Used for events multiple services care about (e.g. "user signed up").</p>
+          <p><strong>Topic</strong> — routing by pattern match. Consumers subscribe to patterns like <code>order.paid</code> or <code>order.*</code>.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Why AMQP?</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Decoupling</strong> — Producer doesn't wait for Consumer. Fire and forget.</p>
+          <p><strong>Resilience</strong> — Consumer being down doesn't break Producer. Messages queue up and drain when it recovers.</p>
+          <p><strong>Scale</strong> — spin up multiple Consumer instances to drain the queue faster under load.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 11. gRPC ═══ -->
+    <h2>gRPC — high-performance inter-service communication</h2>
+    <p>gRPC is built on <strong>HTTP/2</strong> and uses <strong>Protocol Buffers (Protobuf)</strong> — a binary serialisation format — instead of JSON text. Binary is smaller and faster to parse. HTTP/2 supports multiplexing (multiple requests over one connection). You define services and message shapes in a <code>.proto</code> file; gRPC auto-generates client stubs and server interfaces in any supported language.</p>
+
+    <pre><span class="c">// VideoService.proto — the contract (schema definition)</span>
+<span class="k">message</span> <span class="a">VideoRequest</span>  { <span class="k">string</span> video_id = 1; }
+<span class="k">message</span> <span class="a">VideoResponse</span> { <span class="k">string</span> title = 1; <span class="k">int64</span> views = 2; }
+
+<span class="k">service</span> <span class="a">VideoService</span> {
+  rpc GetVideo    (<span class="a">VideoRequest</span>) returns (<span class="a">VideoResponse</span>);          <span class="c">// Unary</span>
+  rpc StreamFeed  (<span class="a">VideoRequest</span>) returns (stream <span class="a">VideoResponse</span>);  <span class="c">// Server Streaming</span>
+}</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Communication types</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Unary</strong> — one request, one response. Same as REST.</p>
+          <p><strong>Server Streaming</strong> — one request, server streams back multiple responses. Good for live feeds.</p>
+          <p><strong>Client Streaming</strong> — client streams data, server replies once. Good for large file uploads.</p>
+          <p><strong>Bidirectional Streaming</strong> — both sides stream simultaneously. Good for real-time chat, gaming.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">REST vs gRPC</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>REST:</strong> JSON text, HTTP/1.1, easy browser support, great for public APIs.</p>
+          <p><strong>gRPC:</strong> Protobuf binary, HTTP/2, limited browser support, built for internal microservices where latency and throughput matter.</p>
+          <p style="color:var(--text3);font-size:12px;margin-top:6px">Common use cases: Microservices, Polyglot systems (Java service calling Python ML model via generated stubs), Real-time services.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 12. CHOOSING THE RIGHT PROTOCOL ═══ -->
+    <h2>Choosing the right protocol</h2>
+    <p>In a system design interview: don't just pick a protocol — justify it. Walk through these six factors out loud.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--red);background:rgba(248,113,113,0.07)">Interaction Patterns</div>
+        <div class="compare-body" style="font-size:13px"><p>Request-response (REST, gRPC) vs server needing to push to the client (WebSockets, SSE)? Async fire-and-forget between services (AMQP)?</p></div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Payload Size</div>
+        <div class="compare-body" style="font-size:13px"><p>Large, frequent payloads → Protobuf binary (much smaller than JSON text). Small, occasional payloads → JSON is fine and easier to debug.</p></div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Performance</div>
+        <div class="compare-body" style="font-size:13px"><p>Sub-millisecond latency + high throughput between internal services → gRPC. Simple CRUD for a mobile app → REST is perfectly sufficient.</p></div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Security Needs</div>
+        <div class="compare-body" style="font-size:13px"><p>All protocols support TLS. REST + JWT is the most established pattern. gRPC has built-in auth via metadata. WebSocket auth happens at the HTTP handshake (headers/cookies).</p></div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Client Compatibility</div>
+        <div class="compare-body" style="font-size:13px"><p>Browser or mobile client → REST or GraphQL (gRPC has limited browser support). Backend-to-backend → gRPC or AMQP.</p></div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Developer Experience</div>
+        <div class="compare-body" style="font-size:13px"><p>REST has the most tooling, documentation, and familiarity. gRPC requires .proto files and code gen. GraphQL needs schema + resolvers. More power = more setup.</p></div>
+      </div>
+    </div>
+
+    <!-- ═══ 13. DESIGN PROCESS + LIFECYCLE ═══ -->
+    <h2>The API design process</h2>
+    <p>Before naming any endpoint in an interview, visibly work through this sequence first. It signals you're thinking like a designer, not just an implementer.</p>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:12.5px">
+        <span class="flow-box accent">Identify use cases &amp; user stories</span>
+        <span>→</span>
+        <span class="flow-box">Define scope &amp; boundaries</span>
+        <span>→</span>
+        <span class="flow-box">Performance requirements</span>
+        <span>→</span>
+        <span class="flow-box green">Security constraints</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Only after these → pick style → name resources → define request/response shapes → add pagination &amp; auth.</div>
+    </div>
+
+    <h2>API lifecycle</h2>
+    <p>APIs are not built and forgotten. They evolve. Mentioning this in an interview shows you think beyond initial delivery.</p>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:12.5px">
+        <span class="flow-box accent">Design</span>
+        <span>→</span>
+        <span class="flow-box">Development</span>
+        <span>→</span>
+        <span class="flow-box">Deployment &amp; Monitoring</span>
+        <span>→</span>
+        <span class="flow-box">Maintenance</span>
+        <span>→</span>
+        <span class="flow-box red">Deprecation &amp; Retirement</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:8px">Monitoring catches regressions. Deprecation needs notice periods so consumers can migrate.</div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">SDE2 interview checklist — "design an API"</div>
+        <p>1. Clarify use cases. 2. Choose style (REST/GraphQL/gRPC) and justify. 3. Name resources using nouns, not verbs. 4. Define request/response shapes. 5. Add pagination to all list endpoints. 6. State auth strategy (JWT, OAuth2). 7. Add versioning (<code>/v1/</code>). 8. State what happens at scale.</p>
+      </div>
+    </div>
+
+  </section>
+  <!-- PAGE: db-fundamentals ──────────────────────────────────────── -->
+  <section class="page" id="page-db-fundamentals">
+    <div class="breadcrumb"><span>Databases</span><span class="sep">/</span><span>Fundamentals</span></div>
+    <div class="page-title">Database Fundamentals</div>
+    <div class="page-desc">ACID properties, functional dependencies, closures, candidate keys, and normalization — the theory behind every schema design decision.</div>
+
+    <!-- ═══ ACID PROPERTIES ═══ -->
+    <h2>ACID Properties</h2>
+    <p>ACID is a set of four guarantees a database transaction provides. A <strong>transaction</strong> is a group of operations that must all succeed together or fail together — e.g. "transfer ₹500 from Account A to Account B" involves two writes (debit A, credit B) that must happen as one unit.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Atomicity</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>All or nothing.</strong> Either every operation in the transaction completes, or none of them do. If the debit succeeds but the credit fails (server crash), the debit is rolled back too — money cannot vanish.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Consistency</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Valid state to valid state.</strong> A transaction can only bring the database from one valid state to another — all constraints (foreign keys, unique, not-null, custom rules) must hold before and after.</p>
+        </div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Isolation</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Concurrent transactions don't interfere.</strong> Even if Transaction A and Transaction B run at the same time, the result must look as if they ran one after another (some level of serial order). Prevents one transaction from seeing another's half-finished work.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--red);background:rgba(248,113,113,0.07)">Durability</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Once committed, stays committed.</strong> Even if the server crashes one millisecond after a commit, the change survives (written to disk / WAL). The bank won't "forget" your transfer because of a power cut.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🏦</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — bank transfer of ₹500: A → B</div>
+        <p><strong>Atomicity:</strong> debit A and credit B happen together, or neither happens. <strong>Consistency:</strong> total money in the system before = total money after (₹500 didn't get created or destroyed). <strong>Isolation:</strong> if someone checks A's balance mid-transfer, they don't see a state where A is debited but B isn't yet credited. <strong>Durability:</strong> once the app shows "Transfer successful", that fact survives a server crash a second later.</p>
+      </div>
+    </div>
+
+    <pre><span class="c">-- A transaction wrapping the transfer</span>
+BEGIN;
+  UPDATE accounts <span class="k">SET</span> balance = balance - 500 <span class="k">WHERE</span> id = <span class="a">'A'</span>;
+  UPDATE accounts <span class="k">SET</span> balance = balance + 500 <span class="k">WHERE</span> id = <span class="a">'B'</span>;
+COMMIT;  <span class="c">-- if either UPDATE fails, ROLLBACK undoes both</span></pre>
+
+    <!-- ═══ FUNCTIONAL DEPENDENCY ═══ -->
+    <h2>Functional Dependency (FD)</h2>
+    <p>A functional dependency <strong>X → Y</strong> means: given the value of attribute(s) <strong>X</strong>, the value of attribute <strong>Y</strong> is uniquely determined. <strong>X</strong> is called the <strong>determinant</strong>, <strong>Y</strong> is the <strong>dependent attribute</strong>. We say "X determines Y" or "Y is functionally dependent on X".</p>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">X (Determinant)</span>
+        <span>──→</span>
+        <span class="flow-box purple">Y (Dependent Attribute)</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">X → Y reads as: "X determines Y" — every row with the same X value must have the same Y value.</div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🪪</div>
+      <div class="callout-body">
+        <div class="callout-title">Concrete example</div>
+        <p>In a <code>Student(SID, Sname)</code> table: <code>SID → Sname</code>. If two rows have <code>SID = 1</code>, both rows <em>must</em> show the same <code>Sname</code> — because the roll number uniquely determines the name. This is the rule an FD enforces.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Trivial vs Non-trivial FD</h3>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Trivial FD</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>X → Y is trivial if Y is a subset of X.</strong> It's automatically, always true — it doesn't tell you anything new.</p>
+          <p style="margin-top:6px"><code>{SID, Sname} → SID</code> is trivial, because <code>SID</code> is part of the left side already.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Non-trivial FD</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>X → Y is non-trivial if Y is NOT a subset of X</strong> (i.e. <code>X ∩ Y = ∅</code>, or at least partially not contained). These are the FDs that carry real information.</p>
+          <p style="margin-top:6px"><code>SID → Sname</code> is non-trivial — <code>Sname</code> is not part of <code>SID</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Checking validity — "Y is determined by X"</div>
+        <p>An FD <code>X → Y</code> is <strong>valid</strong> if every time X repeats with the same value, Y also has the same value. It is <strong>invalid</strong> if you can find two rows where X is the same but Y differs.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Valid: SID → Sname</div>
+        <div class="compare-body" style="font-size:13px">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">SID</th><th style="text-align:left;padding:4px 8px">Sname</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Ranjit</td></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Ranjit</td></tr>
+          </table>
+          <p style="margin-top:8px">Both rows with SID=1 have the same Sname → consistent → <strong style="color:var(--green)">valid FD</strong>.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Invalid: SID → Sname</div>
+        <div class="compare-body" style="font-size:13px">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">SID</th><th style="text-align:left;padding:4px 8px">Sname</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Ranjit</td></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Varun</td></tr>
+          </table>
+          <p style="margin-top:8px">Same SID=1 maps to two different names → <strong style="color:var(--red)">SID → Sname does NOT hold</strong> for this data.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Properties of FD (Armstrong's Axioms)</h3>
+    <p>These are inference rules — given some FDs already hold, these rules tell you what other FDs must also hold. They're the foundation for computing closures (next section).</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Reflexivity</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <strong>Y ⊆ X</strong>, then <code>X → Y</code>. (This is exactly the definition of a trivial FD.)</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Augmentation</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <code>X → Y</code>, then <code>XZ → YZ</code> for any Z. Adding the same attribute to both sides preserves the dependency.</p>
+        </div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Transitivity</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <code>X → Y</code> and <code>Y → Z</code>, then <code>X → Z</code>. Chains of dependencies combine — this is the core engine behind closure computation.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Union</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <code>X → Y</code> and <code>X → Z</code>, then <code>X → YZ</code>. Two separate dependencies from the same X can be merged into one.</p>
+        </div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--red);background:rgba(248,113,113,0.07)">Decomposition</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <code>X → YZ</code>, then <code>X → Y</code> and <code>X → Z</code>. The reverse of Union — splitting a combined dependency.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--teal);background:rgba(45,212,191,0.08)">Pseudotransitivity</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If <code>X → Y</code> and <code>WY → Z</code>, then <code>WX → Z</code>. A generalised transitivity where extra attributes (W) are along for the ride.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🔗</div>
+      <div class="callout-body">
+        <div class="callout-title">Composition</div>
+        <p>If <code>X → Y</code> and <code>Z → W</code>, then <code>XZ → YW</code>. Two independent dependencies combine into one over the union of their attributes — useful when merging FDs from different parts of a schema.</p>
+      </div>
+    </div>
+
+    <!-- ═══ CLOSURE & CANDIDATE KEYS ═══ -->
+    <h2>Closure of Attributes &amp; Candidate Keys</h2>
+    <p>The <strong>closure of an attribute set X</strong>, written <strong>X⁺</strong>, is the set of <em>all</em> attributes that can be functionally determined from X — using the given FDs and applying transitivity repeatedly. Closure is the tool you use to <strong>find candidate keys</strong>.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">📐</div>
+      <div class="callout-body">
+        <div class="callout-title">Closure Method — the algorithm</div>
+        <p>Start with <code>result = X</code>. Repeat: for every FD <code>A → B</code> where <code>A ⊆ result</code>, add <code>B</code> to <code>result</code>. Stop when no more attributes can be added. Whatever remains in <code>result</code> is <strong>X⁺</strong>.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Worked example</h3>
+    <pre><span class="c">// Relation R(A, B, C, D)
+// FD = { A → B,  B → C,  C → D }</span></pre>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">A</span><span>→</span><span class="flow-box">B</span><span>→</span><span class="flow-box">C</span><span>→</span><span class="flow-box green">D</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">A chain of dependencies — A transitively determines everything.</div>
+    </div>
+
+    <pre><span class="c">// Compute closure for each single attribute</span>
+A<span class="a">⁺</span> = { A, B, C, D }   <span class="c">// A→B, B→C, C→D — A reaches everything</span>
+B<span class="a">⁺</span> = { B, C, D }      <span class="c">// B→C, C→D</span>
+C<span class="a">⁺</span> = { C, D }         <span class="c">// C→D</span>
+D<span class="a">⁺</span> = { D }            <span class="c">// nothing further determined by D</span></pre>
+
+    <div class="callout success">
+      <div class="callout-icon">🔑</div>
+      <div class="callout-body">
+        <div class="callout-title">Finding the Candidate Key</div>
+        <p>An attribute set K is a <strong>candidate key</strong> if <strong>K⁺ = all attributes of R</strong> (K determines everything), and K is <strong>minimal</strong> — no proper subset of K also has this property.</p>
+        <p style="margin-top:6px">Here, <code>A⁺ = {A,B,C,D}</code> = all attributes of R. No smaller set works (single attributes B, C, D don't reach back to A). So <strong>Candidate Key = {A}</strong>.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Prime vs Non-prime attributes</h3>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Prime Attribute</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Any attribute that is part of <strong>some candidate key</strong>.</p>
+          <p style="margin-top:6px">In our example: <strong>A</strong> is prime (it's the candidate key).</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Non-prime Attribute</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Any attribute that is <strong>not</strong> part of any candidate key.</p>
+          <p style="margin-top:6px">In our example: <strong>{B, C, D}</strong> are non-prime.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🧩</div>
+      <div class="callout-body">
+        <div class="callout-title">Super Key vs Candidate Key vs Primary Key</div>
+        <p><strong>Super key</strong> — any set of attributes whose closure = all attributes (may have extra, unnecessary attributes). <strong>Candidate key</strong> — a <em>minimal</em> super key (remove any attribute and it stops being a super key). <strong>Primary key</strong> — the one candidate key chosen by the designer to uniquely identify rows in practice.</p>
+        <p style="margin-top:6px">e.g. <code>{A,B}</code> is a super key (since A alone is enough, adding B is redundant) but not a candidate key. <code>{A}</code> is the candidate key — and becomes the primary key.</p>
+      </div>
+    </div>
+
+    <!-- ═══ NORMALIZATION & 1NF ═══ -->
+    <h2>Normalization &amp; First Normal Form (1NF)</h2>
+    <p><strong>Normalization</strong> is the process of organising tables to reduce data redundancy and avoid <strong>anomalies</strong> — problems that occur when the same fact is stored in multiple places and they get out of sync.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Insertion Anomaly</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>You <strong>cannot insert</strong> a fact without also inserting an unrelated fact. E.g. you can't add a new Faculty member's salary info until they're assigned to teach at least one course — because Faculty data only exists as columns inside the Course-enrollment table.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Deletion Anomaly</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Deleting one fact <strong>unintentionally deletes another</strong>. E.g. <code>DELETE FROM Student WHERE SID=2</code> — if Student 2 was the only one enrolled in "MBBS", deleting this row also wipes out all information that the "MBBS" course exists.</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Update Anomaly</div>
+        <p>The same fact is stored in <strong>multiple rows</strong>, so updating it means updating every copy — miss one and the data becomes inconsistent. E.g. "Change Faculty F1's salary from 30,000 to 40,000" — if F1 teaches 3 courses, F1's salary appears in 3 rows. Update only one and now the database has two different salaries for the same person.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="font-size:12.5px;color:var(--text2);text-align:center;margin-bottom:8px">Why anomalies happen — one big table mixing unrelated facts</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">SID</th><th style="padding:6px">Sname</th><th style="padding:6px">CID</th><th style="padding:6px">Cname</th><th style="padding:6px">FID</th><th style="padding:6px">Fname</th><th style="padding:6px">Salary</th>
+        </tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">Ram</td><td style="padding:6px">C1</td><td style="padding:6px">DBMS</td><td style="padding:6px">F1</td><td style="padding:6px">John</td><td style="padding:6px">30000</td></tr>
+        <tr><td style="padding:6px">3</td><td style="padding:6px">Nitin</td><td style="padding:6px">C1</td><td style="padding:6px">DBMS</td><td style="padding:6px">F1</td><td style="padding:6px">John</td><td style="padding:6px">30000</td></tr>
+        <tr><td style="padding:6px">4</td><td style="padding:6px">Amrit</td><td style="padding:6px">C1</td><td style="padding:6px">DBMS</td><td style="padding:6px">F1</td><td style="padding:6px">John</td><td style="padding:6px">30000</td></tr>
+      </table>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">F1 / John / 30000 repeats for every student in C1 — that's the redundancy normalization removes.</div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🔑</div>
+      <div class="callout-body">
+        <div class="callout-title">Primary Key recap</div>
+        <p>A primary key must be <strong>Unique</strong> (no two rows share the same value) and <strong>Not Null</strong> (every row must have a value). It's the candidate key chosen to identify rows.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">First Normal Form (1NF)</h3>
+    <div class="callout success">
+      <div class="callout-icon">1️⃣</div>
+      <div class="callout-body">
+        <div class="callout-title">Rule of 1NF</div>
+        <p>A table is in 1NF if <strong>every column holds only a single (atomic) value</strong> — no cell contains a list, set, or multiple values. In other words: the table must not contain any <strong>multivalued attribute</strong>.</p>
+      </div>
+    </div>
+
+    <p>Consider a <code>Student(Rollno, Name, Course)</code> table where a student can be enrolled in multiple courses:</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">❌ Not in 1NF</div>
+        <div class="compare-body" style="font-size:13px">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">Rollno</th><th style="text-align:left;padding:4px 8px">Name</th><th style="text-align:left;padding:4px 8px">Course</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Sai</td><td style="padding:4px 8px">C, C++</td></tr>
+            <tr><td style="padding:4px 8px">2</td><td style="padding:4px 8px">Harsh</td><td style="padding:4px 8px">Java</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">Onkar</td><td style="padding:4px 8px">C, DBMS</td></tr>
+          </table>
+          <p style="margin-top:8px">The <code>Course</code> cell for Rollno 1 holds <strong>two values</strong> — this violates 1NF.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">✅ Fixed — atomic rows</div>
+        <div class="compare-body" style="font-size:13px">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">Rollno</th><th style="text-align:left;padding:4px 8px">Name</th><th style="text-align:left;padding:4px 8px">Course</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Sai</td><td style="padding:4px 8px">C</td></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Sai</td><td style="padding:4px 8px">C++</td></tr>
+            <tr><td style="padding:4px 8px">2</td><td style="padding:4px 8px">Harsh</td><td style="padding:4px 8px">Java</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">Onkar</td><td style="padding:4px 8px">C</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">Onkar</td><td style="padding:4px 8px">DBMS</td></tr>
+          </table>
+          <p style="margin-top:8px">Each cell now has one value. Primary key becomes the <strong>composite key {Rollno, Course}</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">The "Course1, Course2" trap — also not 1NF</div>
+        <p>A tempting but <strong>wrong</strong> fix is adding fixed columns: <code>Student(Rollno, Name, Course1, Course2, ...)</code>. This is still <strong>not 1NF</strong> — these are really one multivalued attribute split across columns, not atomic data. It also caps the number of courses a student can take and leaves <code>NULL</code> cells for students with fewer courses.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">The correct 1NF fix — split into two tables</h3>
+    <p>Instead of repeating <code>Name</code> for every course row, split into a <strong>base table</strong> (one row per student) and a <strong>junction table</strong> (one row per student-course pair).</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
+        <div>
+          <div style="color:var(--accent);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Base Table — Student</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">Rollno</th><th style="text-align:left;padding:4px 8px">Name</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">Sai</td></tr>
+            <tr><td style="padding:4px 8px">2</td><td style="padding:4px 8px">Harsh</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">Onkar</td></tr>
+          </table>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px">Primary Key: Rollno</div>
+        </div>
+        <div>
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Junction Table — Student_Course</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 8px">Rollno</th><th style="text-align:left;padding:4px 8px">Course</th></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">C</td></tr>
+            <tr><td style="padding:4px 8px">1</td><td style="padding:4px 8px">C++</td></tr>
+            <tr><td style="padding:4px 8px">2</td><td style="padding:4px 8px">Java</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">C</td></tr>
+            <tr><td style="padding:4px 8px">3</td><td style="padding:4px 8px">DBMS</td></tr>
+          </table>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px">Primary Key: {Rollno, Course} · Foreign Key: Rollno → Student</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Rollno in Student_Course is a <strong>foreign key</strong> referencing the Student base table.</div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Why this is better</div>
+        <p>No <code>NULL</code> columns for students with fewer courses. No fixed limit on number of courses. <code>Name</code> is stored exactly once per student (no redundancy → fewer update anomalies). Adding a new course for Sai is just one new row — no schema change.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Second Normal Form (2NF)</h3>
+    <div class="callout success">
+      <div class="callout-icon">2️⃣</div>
+      <div class="callout-body">
+        <div class="callout-title">Rule of 2NF</div>
+        <p>A table is in 2NF if it is in <strong>1NF</strong> AND has <strong>no partial dependency</strong> — no non-prime attribute depends on only <em>part</em> of a composite candidate key. (If the candidate key is a single attribute, the table is automatically in 2NF.)</p>
+      </div>
+    </div>
+
+    <p>Consider <code>Student_Course(SID, CID, Sname, Cname, Marks)</code> with composite primary key <strong>{SID, CID}</strong>:</p>
+
+    <div class="diagram">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">SID</th><th style="padding:6px">CID</th><th style="padding:6px">Sname</th><th style="padding:6px">Cname</th><th style="padding:6px">Marks</th>
+        </tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">C1</td><td style="padding:6px">Ram</td><td style="padding:6px">DBMS</td><td style="padding:6px">85</td></tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">C2</td><td style="padding:6px">Ram</td><td style="padding:6px">OS</td><td style="padding:6px">90</td></tr>
+        <tr><td style="padding:6px">2</td><td style="padding:6px">C1</td><td style="padding:6px">Varun</td><td style="padding:6px">DBMS</td><td style="padding:6px">75</td></tr>
+      </table>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">"Ram" repeats for every course SID=1 takes — that's the partial-dependency redundancy.</div>
+    </div>
+
+    <pre><span class="c">// PK = {SID, CID}. Check each non-prime attribute:</span>
+SID → Sname     <span class="c">// depends on PART of the key (SID only) — PARTIAL dependency ✗</span>
+CID → Cname     <span class="c">// depends on PART of the key (CID only) — PARTIAL dependency ✗</span>
+{SID,CID} → Marks   <span class="c">// depends on the FULL key — OK ✓</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Why this is a problem</div>
+        <p><code>Sname</code> for SID=1 is stored twice (once per course). If "Ram" changes his name, both rows must be updated — classic <strong>update anomaly</strong>, exactly what normalization aims to remove.</p>
+      </div>
+    </div>
+
+    <h4 style="font-size:14px;margin:18px 0 8px;color:var(--text2)">Fix — split off the partial dependencies into their own tables</h4>
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:12px">
+        <div>
+          <div style="color:var(--accent);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Student</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">SID</th><th style="text-align:left;padding:4px 6px">Sname</th></tr>
+            <tr><td style="padding:4px 6px">1</td><td style="padding:4px 6px">Ram</td></tr>
+            <tr><td style="padding:4px 6px">2</td><td style="padding:4px 6px">Varun</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: SID</div>
+        </div>
+        <div>
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Course</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">CID</th><th style="text-align:left;padding:4px 6px">Cname</th></tr>
+            <tr><td style="padding:4px 6px">C1</td><td style="padding:4px 6px">DBMS</td></tr>
+            <tr><td style="padding:4px 6px">C2</td><td style="padding:4px 6px">OS</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: CID</div>
+        </div>
+        <div>
+          <div style="color:var(--green);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Enrollment</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">SID</th><th style="text-align:left;padding:4px 6px">CID</th><th style="text-align:left;padding:4px 6px">Marks</th></tr>
+            <tr><td style="padding:4px 6px">1</td><td style="padding:4px 6px">C1</td><td style="padding:4px 6px">85</td></tr>
+            <tr><td style="padding:4px 6px">1</td><td style="padding:4px 6px">C2</td><td style="padding:4px 6px">90</td></tr>
+            <tr><td style="padding:4px 6px">2</td><td style="padding:4px 6px">C1</td><td style="padding:4px 6px">75</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: {SID,CID} · FK: SID, CID</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">"Ram" and "DBMS" now each stored exactly once.</div>
+    </div>
+
+    <!-- ═══ 3NF ═══ -->
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Third Normal Form (3NF)</h3>
+    <div class="callout success">
+      <div class="callout-icon">3️⃣</div>
+      <div class="callout-body">
+        <div class="callout-title">Rule of 3NF</div>
+        <p>A table is in 3NF if it is in <strong>2NF</strong> AND has <strong>no transitive dependency</strong> — no non-prime attribute depends on another non-prime attribute. Formally: for every FD <code>X → Y</code>, either X is a super key, or Y is a prime attribute.</p>
+      </div>
+    </div>
+
+    <p>Consider <code>Student(SID, Sname, Did, Dname)</code> where <code>Did</code> = department id and <code>Dname</code> = department name:</p>
+
+    <div class="diagram">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">SID</th><th style="padding:6px">Sname</th><th style="padding:6px">Did</th><th style="padding:6px">Dname</th>
+        </tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">Ram</td><td style="padding:6px">D1</td><td style="padding:6px">CS</td></tr>
+        <tr><td style="padding:6px">2</td><td style="padding:6px">Varun</td><td style="padding:6px">D1</td><td style="padding:6px">CS</td></tr>
+        <tr><td style="padding:6px">3</td><td style="padding:6px">Nitin</td><td style="padding:6px">D2</td><td style="padding:6px">ME</td></tr>
+      </table>
+    </div>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">SID</span><span>→</span><span class="flow-box">Did</span><span>→</span><span class="flow-box red">Dname</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">SID → Did → Dname means SID → Dname holds <strong>transitively</strong>, through the non-prime attribute Did. This is the transitive dependency 3NF forbids.</div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Why this is a problem</div>
+        <p>"CS" is repeated for every student in department D1. If the CS department is renamed, every matching row must be updated — same update-anomaly pattern as 2NF, just one hop further away.</p>
+      </div>
+    </div>
+
+    <h4 style="font-size:14px;margin:18px 0 8px;color:var(--text2)">Fix — pull the transitively-dependent attribute into its own table</h4>
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px">
+        <div>
+          <div style="color:var(--accent);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Student</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">SID</th><th style="text-align:left;padding:4px 6px">Sname</th><th style="text-align:left;padding:4px 6px">Did</th></tr>
+            <tr><td style="padding:4px 6px">1</td><td style="padding:4px 6px">Ram</td><td style="padding:4px 6px">D1</td></tr>
+            <tr><td style="padding:4px 6px">2</td><td style="padding:4px 6px">Varun</td><td style="padding:4px 6px">D1</td></tr>
+            <tr><td style="padding:4px 6px">3</td><td style="padding:4px 6px">Nitin</td><td style="padding:4px 6px">D2</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: SID · FK: Did</div>
+        </div>
+        <div>
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Department</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">Did</th><th style="text-align:left;padding:4px 6px">Dname</th></tr>
+            <tr><td style="padding:4px 6px">D1</td><td style="padding:4px 6px">CS</td></tr>
+            <tr><td style="padding:4px 6px">D2</td><td style="padding:4px 6px">ME</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: Did</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">"CS" now stored once. Renaming a department updates exactly one row.</div>
+    </div>
+
+    <!-- ═══ BCNF ═══ -->
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Boyce-Codd Normal Form (BCNF)</h3>
+    <div class="callout success">
+      <div class="callout-icon">💎</div>
+      <div class="callout-body">
+        <div class="callout-title">Rule of BCNF</div>
+        <p>A table is in BCNF if it is in <strong>3NF</strong> AND for <strong>every</strong> FD <code>X → Y</code>, <strong>X must be a super key</strong> — no exceptions, even when Y is a prime attribute. BCNF is a <em>stricter</em> version of 3NF that closes a loophole 3NF leaves open.</p>
+      </div>
+    </div>
+
+    <p>The classic example — <code>Enroll(Student, Subject, Teacher)</code>, where each teacher teaches only one subject, but a subject can be taught by multiple teachers:</p>
+
+    <div class="diagram">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">Student</th><th style="padding:6px">Subject</th><th style="padding:6px">Teacher</th>
+        </tr>
+        <tr><td style="padding:6px">A</td><td style="padding:6px">Math</td><td style="padding:6px">T1</td></tr>
+        <tr><td style="padding:6px">A</td><td style="padding:6px">Physics</td><td style="padding:6px">T2</td></tr>
+        <tr><td style="padding:6px">B</td><td style="padding:6px">Math</td><td style="padding:6px">T1</td></tr>
+      </table>
+    </div>
+
+    <pre><span class="c">// Candidate key = {Student, Subject}
+// FDs:</span>
+{Student, Subject} → Teacher   <span class="c">// CK → everything. Fine.</span>
+Teacher → Subject               <span class="c">// each teacher teaches one fixed subject</span></pre>
+
+    <div class="callout warn">
+      <div class="callout-icon">🔍</div>
+      <div class="callout-body">
+        <div class="callout-title">Why this passes 3NF but fails BCNF</div>
+        <p>For <code>Teacher → Subject</code>: <code>Subject</code> is a <strong>prime attribute</strong> (it's part of the candidate key {Student, Subject}) — so 3NF's exception clause lets this FD pass. But <code>Teacher</code> is <strong>not a super key</strong> (it doesn't determine <code>Student</code>) — so <strong>BCNF rejects it</strong>. This is the gap between 3NF and BCNF.</p>
+      </div>
+    </div>
+
+    <h4 style="font-size:14px;margin:18px 0 8px;color:var(--text2)">Fix — decompose around the violating FD</h4>
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px">
+        <div>
+          <div style="color:var(--accent);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Teach (Teacher → Subject)</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">Teacher</th><th style="text-align:left;padding:4px 6px">Subject</th></tr>
+            <tr><td style="padding:4px 6px">T1</td><td style="padding:4px 6px">Math</td></tr>
+            <tr><td style="padding:4px 6px">T2</td><td style="padding:4px 6px">Physics</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: Teacher (now a super key — BCNF ✓)</div>
+        </div>
+        <div>
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">StudentTeacher</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">Student</th><th style="text-align:left;padding:4px 6px">Teacher</th></tr>
+            <tr><td style="padding:4px 6px">A</td><td style="padding:4px 6px">T1</td></tr>
+            <tr><td style="padding:4px 6px">A</td><td style="padding:4px 6px">T2</td></tr>
+            <tr><td style="padding:4px 6px">B</td><td style="padding:4px 6px">T1</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: {Student, Teacher} · FK: Teacher</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Every determinant (left side of every FD) is now a super key in its own table.</div>
+    </div>
+
+    <!-- ═══ 4NF & 5NF ═══ -->
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">4NF &amp; 5NF (brief)</h3>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--teal);background:rgba(45,212,191,0.08)">Fourth Normal Form (4NF)</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Builds on BCNF — removes <strong>multi-valued dependencies (MVDs)</strong>. An MVD <code>X →→ Y</code> means for each X, there's a set of Y values independent of other attributes. 4NF requires that if <code>X →→ Y</code> holds, X must be a super key.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Example: <code>Student(SID, Hobby, Language)</code> where hobbies and languages are independent lists per student — storing both in one table creates a cross-product of redundant rows. Fix: split into <code>Student_Hobby</code> and <code>Student_Language</code>.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Fifth Normal Form (5NF)</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Deals with <strong>join dependencies</strong> — a table can be split into multiple smaller tables and reconstructed via joins <em>without any data loss</em>. 5NF requires every join dependency to be implied by the candidate keys.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Rarely tested in interviews — BCNF is usually considered "fully normalized" for practical schema design.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Normal forms — quick reference</h3>
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:12.5px">
+        <span class="flow-box accent">1NF<br><span style="font-size:10.5px;color:var(--text3)">atomic values</span></span>
+        <span>→</span>
+        <span class="flow-box"><span>2NF</span><br><span style="font-size:10.5px;color:var(--text3)">no partial dependency</span></span>
+        <span>→</span>
+        <span class="flow-box"><span>3NF</span><br><span style="font-size:10.5px;color:var(--text3)">no transitive dependency</span></span>
+        <span>→</span>
+        <span class="flow-box green"><span>BCNF</span><br><span style="font-size:10.5px;color:var(--text3)">every determinant is a super key</span></span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Each level is strictly stronger than the previous — BCNF ⊆ 3NF ⊆ 2NF ⊆ 1NF.</div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Trade-off to mention in interviews</div>
+        <p>Higher normal forms eliminate redundancy and anomalies but increase the number of <code>JOIN</code>s needed to read related data. Many real systems <strong>denormalize</strong> deliberately (e.g. caching <code>Dname</code> back onto the Student table) to trade some redundancy for read performance — a classic system design decision.</p>
+      </div>
+    </div>
+
+  </section>
+  <!-- PAGE: database-keys ────────────────────────────────────────── -->
+  <section class="page" id="page-database-keys">
+    <div class="breadcrumb"><span>Databases</span><span class="sep">/</span><span>Fundamentals</span></div>
+    <div class="page-title">Database Keys</div>
+    <div class="page-desc">Every type of key you'll be asked to define in an interview — with one running example so the relationships between them are obvious.</div>
+
+    <p>We'll use one table throughout: <code>Employee(EmpID, Email, SSN, PhoneNo, Name, DeptID)</code>. Assume <code>EmpID</code>, <code>Email</code>, and <code>SSN</code> are each individually unique across all employees.</p>
+
+    <div class="diagram">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">EmpID</th><th style="padding:6px">Email</th><th style="padding:6px">SSN</th><th style="padding:6px">PhoneNo</th><th style="padding:6px">Name</th><th style="padding:6px">DeptID</th>
+        </tr>
+        <tr><td style="padding:6px">101</td><td style="padding:6px">ram@co.com</td><td style="padding:6px">S001</td><td style="padding:6px">9990001</td><td style="padding:6px">Ram</td><td style="padding:6px">D1</td></tr>
+        <tr><td style="padding:6px">102</td><td style="padding:6px">varun@co.com</td><td style="padding:6px">S002</td><td style="padding:6px">9990002</td><td style="padding:6px">Varun</td><td style="padding:6px">D2</td></tr>
+        <tr><td style="padding:6px">103</td><td style="padding:6px">nitin@co.com</td><td style="padding:6px">S003</td><td style="padding:6px">9990003</td><td style="padding:6px">Nitin</td><td style="padding:6px">D1</td></tr>
+      </table>
+    </div>
+
+    <h2>Super Key</h2>
+    <p>Any set of attributes whose values, taken together, can <strong>uniquely identify a row</strong>. A super key may contain extra, unnecessary attributes — it just needs to guarantee uniqueness.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🧰</div>
+      <div class="callout-body">
+        <div class="callout-title">Examples of super keys for Employee</div>
+        <p><code>{EmpID}</code>, <code>{Email}</code>, <code>{SSN}</code>, <code>{EmpID, Name}</code>, <code>{EmpID, Email}</code>, <code>{EmpID, Name, DeptID}</code> — all of these uniquely identify a row. The last three are super keys but contain redundant attributes.</p>
+      </div>
+    </div>
+
+    <h2>Candidate Key</h2>
+    <p>A <strong>minimal</strong> super key — remove any single attribute from it and it stops being unique. A table can have <strong>multiple</strong> candidate keys.</p>
+
+    <div class="diagram">
+      <div class="flow-right" style="flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px">
+        <span class="flow-box accent">{EmpID}</span>
+        <span class="flow-box accent">{Email}</span>
+        <span class="flow-box accent">{SSN}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">Each of these alone uniquely identifies an employee, and none can be shrunk further — all three are candidate keys.</div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">Candidate key vs Super key</div>
+        <p>Every candidate key is a super key, but not every super key is a candidate key. <code>{EmpID, Name}</code> is a super key (uniquely identifies rows) but <strong>not</strong> a candidate key — because <code>{EmpID}</code> alone already does the job, making <code>Name</code> redundant in that set.</p>
+      </div>
+    </div>
+
+    <h2>Primary Key</h2>
+    <p>The <strong>one</strong> candidate key chosen by the designer to be the main identifier for a table. Must be <strong>Unique</strong> and <strong>Not Null</strong> for every row. A table has exactly <strong>one</strong> primary key.</p>
+
+    <pre><span class="c">// EmpID chosen as the primary key</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> Employee (
+  EmpID    <span class="a">INT</span> <span class="k">PRIMARY KEY</span>,
+  Email    <span class="a">VARCHAR</span>(100),
+  SSN      <span class="a">VARCHAR</span>(20),
+  PhoneNo  <span class="a">VARCHAR</span>(15),
+  Name     <span class="a">VARCHAR</span>(100),
+  DeptID   <span class="a">INT</span>
+);</pre>
+
+    <h2>Alternate Key</h2>
+    <p>Any candidate key that was <strong>not</strong> chosen as the primary key. They still uniquely identify rows — they're just not the "official" identifier.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🔁</div>
+      <div class="callout-body">
+        <div class="callout-title">For Employee</div>
+        <p>Candidate keys = <code>{EmpID, Email, SSN}</code>. If <code>EmpID</code> is chosen as the primary key, then <code>Email</code> and <code>SSN</code> become <strong>alternate keys</strong>.</p>
+      </div>
+    </div>
+
+    <h2>Composite Key</h2>
+    <p>A key (primary, candidate, or otherwise) made up of <strong>two or more attributes together</strong> — no single attribute in the set is sufficient on its own.</p>
+
+    <p>Recall the <code>Enrollment(SID, CID, Marks)</code> table from normalization — neither <code>SID</code> nor <code>CID</code> alone is unique (a student takes many courses, a course has many students), but the <strong>pair</strong> is:</p>
+
+    <div class="diagram">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:center">
+        <tr style="border-bottom:1px solid var(--border);color:var(--text2)">
+          <th style="padding:6px">SID</th><th style="padding:6px">CID</th><th style="padding:6px">Marks</th>
+        </tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">C1</td><td style="padding:6px">85</td></tr>
+        <tr><td style="padding:6px">1</td><td style="padding:6px">C2</td><td style="padding:6px">90</td></tr>
+        <tr><td style="padding:6px">2</td><td style="padding:6px">C1</td><td style="padding:6px">75</td></tr>
+      </table>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px">SID=1 repeats, CID=C1 repeats — but the pair {SID, CID} is always unique. Composite Primary Key = {SID, CID}.</div>
+    </div>
+
+    <pre><span class="c">// Composite primary key in SQL</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> Enrollment (
+  SID    <span class="a">INT</span>,
+  CID    <span class="a">VARCHAR</span>(10),
+  Marks  <span class="a">INT</span>,
+  <span class="k">PRIMARY KEY</span> (SID, CID)
+);</pre>
+
+    <h2>Foreign Key</h2>
+    <p>An attribute (or set of attributes) in one table that refers to the <strong>primary key of another table</strong>. This is how relational databases express relationships between tables and enforce <strong>referential integrity</strong> — you cannot reference a row that doesn't exist.</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12px">
+        <div>
+          <div style="color:var(--accent);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Employee</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">EmpID</th><th style="text-align:left;padding:4px 6px">Name</th><th style="text-align:left;padding:4px 6px">DeptID</th></tr>
+            <tr><td style="padding:4px 6px">101</td><td style="padding:4px 6px">Ram</td><td style="padding:4px 6px">D1</td></tr>
+            <tr><td style="padding:4px 6px">102</td><td style="padding:4px 6px">Varun</td><td style="padding:4px 6px">D2</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: EmpID · FK: DeptID</div>
+        </div>
+        <div>
+          <div style="color:var(--purple);font-size:11px;font-family:var(--mono);margin-bottom:6px;text-align:center">Department</div>
+          <table style="width:100%;border-collapse:collapse">
+            <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:4px 6px">DeptID</th><th style="text-align:left;padding:4px 6px">Dname</th></tr>
+            <tr><td style="padding:4px 6px">D1</td><td style="padding:4px 6px">CS</td></tr>
+            <tr><td style="padding:4px 6px">D2</td><td style="padding:4px 6px">ME</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--text3);text-align:center;margin-top:6px">PK: DeptID</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);text-align:center;margin-top:10px"><code>Employee.DeptID</code> → <code>Department.DeptID</code>. You cannot insert an employee with DeptID='D9' if Department D9 doesn't exist.</div>
+    </div>
+
+    <pre><span class="c">// Declaring the foreign key</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> Employee (
+  EmpID   <span class="a">INT</span> <span class="k">PRIMARY KEY</span>,
+  Name    <span class="a">VARCHAR</span>(100),
+  DeptID  <span class="a">INT</span>,
+  <span class="k">FOREIGN KEY</span> (DeptID) <span class="k">REFERENCES</span> Department(DeptID)
+);</pre>
+
+    <h2>Unique Key</h2>
+    <p>Enforces that all values in a column are distinct — same uniqueness guarantee as a primary key, but with two differences: a table can have <strong>multiple</strong> unique keys, and a unique key <strong>allows one NULL value</strong> (since NULL is never considered equal to another NULL).</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Primary Key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Exactly one per table</p>
+          <p>NOT NULL enforced</p>
+          <p>Used as the main identifier, often referenced by foreign keys</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Unique Key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Multiple allowed per table</p>
+          <p>Allows NULL (typically one NULL)</p>
+          <p>Used to enforce business rules — e.g. "every Email must be distinct"</p>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// Email and SSN are unique keys, EmpID is the primary key</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> Employee (
+  EmpID   <span class="a">INT</span> <span class="k">PRIMARY KEY</span>,
+  Email   <span class="a">VARCHAR</span>(100) <span class="k">UNIQUE</span>,
+  SSN     <span class="a">VARCHAR</span>(20) <span class="k">UNIQUE</span>,
+  Name    <span class="a">VARCHAR</span>(100)
+);</pre>
+
+    <h2>Surrogate Key vs Natural Key</h2>
+    <p>This distinction is about <strong>where the key's value comes from</strong> — not its uniqueness guarantee.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Natural Key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>A key derived from <strong>real-world data</strong> that has business meaning outside the database — e.g. <code>SSN</code>, <code>Email</code>, <code>ISBN</code>, <code>PAN number</code>.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Risk: real-world values can change (someone changes their email) or the format can vary across countries — making them fragile as primary keys.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Surrogate Key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>An <strong>artificially generated</strong> identifier with no business meaning — e.g. an auto-incrementing <code>EmpID</code> or a UUID. Exists purely to identify the row.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Why it's preferred: stable forever, never needs to change even if every other field about the entity changes.</p>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// EmpID = surrogate key (auto-generated, meaningless)
+// Email / SSN = natural keys (meaningful in the real world)</span>
+<span class="k">CREATE</span> <span class="k">TABLE</span> Employee (
+  EmpID   <span class="a">INT</span> <span class="k">AUTO_INCREMENT</span> <span class="k">PRIMARY KEY</span>,  <span class="c">-- surrogate</span>
+  Email   <span class="a">VARCHAR</span>(100) <span class="k">UNIQUE</span>,                  <span class="c">-- natural</span>
+  SSN     <span class="a">VARCHAR</span>(20) <span class="k">UNIQUE</span>                    <span class="c">-- natural</span>
+);</pre>
+
+    <h2>Putting it all together</h2>
+    <div class="diagram">
+      <div style="font-size:13px;line-height:2">
+        <div><span class="flow-box accent">Super Key</span> — any set that uniquely identifies a row (may have extra attributes)</div>
+        <div style="margin-top:6px;margin-left:20px">└─ <span class="flow-box purple">Candidate Key</span> — minimal super key (no extra attributes)</div>
+        <div style="margin-top:6px;margin-left:40px">├─ <span class="flow-box green">Primary Key</span> — the chosen candidate key (one per table, NOT NULL)</div>
+        <div style="margin-top:6px;margin-left:40px">└─ <span class="flow-box">Alternate Key</span> — the other candidate keys (not chosen)</div>
+        <div style="margin-top:10px"><span class="flow-box red">Composite Key</span> — any key made of 2+ attributes together (orthogonal to the above)</div>
+        <div style="margin-top:6px"><span class="flow-box teal">Foreign Key</span> — references another table's primary key (relationships)</div>
+        <div style="margin-top:6px"><span class="flow-box amber">Unique Key</span> — uniqueness constraint, but not THE identifier (allows NULL, multiple per table)</div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Interview one-liners</div>
+        <p><strong>Super key</strong> → uniquely identifies, may be redundant. <strong>Candidate key</strong> → minimal super key. <strong>Primary key</strong> → chosen candidate key, NOT NULL, one per table. <strong>Alternate key</strong> → unchosen candidate key. <strong>Composite key</strong> → key spanning multiple columns. <strong>Foreign key</strong> → reference to another table's PK. <strong>Unique key</strong> → uniqueness constraint, allows one NULL, multiple allowed. <strong>Surrogate vs Natural</strong> → artificial ID vs real-world meaningful value.</p>
+      </div>
+    </div>
+
+  </section>
+  <!-- PAGE: distributed-transactions ─────────────────────────────── -->
+  <section class="page" id="page-distributed-transactions">
+    <div class="breadcrumb"><span>System Design</span><span class="sep">/</span><span>HLD</span></div>
+    <div class="page-title">Distributed Transactions</div>
+    <div class="page-desc">When your data lives across multiple services, how do you keep it consistent? Two-Phase Commit and the Saga pattern — the two answers, and why one wins in production.</div>
+
+    <!-- ═══ THE PROBLEM ═══ -->
+    <h2>The Problem: ACID breaks when you split your database</h2>
+    <p>In a monolith with a single database, a transaction gives you ACID for free. Wrap two writes in <code>BEGIN / COMMIT</code> and either both happen or neither does. Now imagine you break that monolith into microservices — <strong>Order Service</strong>, <strong>Payment Service</strong>, <strong>Inventory Service</strong> — each with its own database. A single user action now touches three separate databases. There is no <code>BEGIN</code> that spans all three.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🛒</div>
+      <div class="callout-body">
+        <div class="callout-title">Concrete scenario — placing an order on Flipkart</div>
+        <p>Three things must happen atomically: <strong>(1)</strong> Create the order record. <strong>(2)</strong> Debit the customer's wallet. <strong>(3)</strong> Reserve the item in inventory. If step 2 succeeds but step 3 crashes — the customer paid for something that never gets reserved. Money is gone, item is not reserved. The system is <strong>inconsistent</strong>.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
+        <div style="background:var(--bg2);border:1px solid var(--green);border-radius:8px;padding:14px">
+          <div style="color:var(--green);font-family:var(--mono);font-size:11px;margin-bottom:10px">MONOLITH — easy</div>
+          <div class="flow-right" style="gap:6px;font-size:12px;flex-wrap:wrap">
+            <span class="flow-box accent">BEGIN</span><span>→</span><span class="flow-box">Write Order</span><span>→</span><span class="flow-box">Debit Wallet</span><span>→</span><span class="flow-box">Reserve Stock</span><span>→</span><span class="flow-box green">COMMIT</span>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:10px">One DB. One transaction. ACID guaranteed.</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--red);border-radius:8px;padding:14px">
+          <div style="color:var(--red);font-family:var(--mono);font-size:11px;margin-bottom:10px">MICROSERVICES — hard</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11px;text-align:center">
+            <div class="flow-box accent" style="display:block;padding:6px">Order DB<br><span style="color:var(--green)">✓ saved</span></div>
+            <div class="flow-box" style="display:block;padding:6px">Payment DB<br><span style="color:var(--green)">✓ debited</span></div>
+            <div class="flow-box red" style="display:block;padding:6px">Inventory DB<br><span style="color:var(--red)">✗ crashed</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--red);margin-top:10px">Three DBs. No shared transaction. Inconsistency.</div>
+        </div>
+      </div>
+    </div>
+
+    <p>Two patterns try to solve this. They make fundamentally different trade-offs.</p>
+
+    <!-- ═══ 2PC ═══ -->
+    <h2>Two-Phase Commit (2PC)</h2>
+    <p><strong>Two-Phase Commit</strong> is a distributed protocol that attempts to achieve true atomicity across multiple databases by introducing a <strong>Coordinator</strong> that orchestrates a two-phase voting process. All participants must agree before any of them commits.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🗳️</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — a wedding officiant</div>
+        <p>The officiant (coordinator) asks both parties: "Do you commit?" Both must say yes before the marriage is declared (committed). If either says no — or doesn't respond — the ceremony is called off (rolled back). Nobody moves until both have voted.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">How it works — the two phases</h3>
+
+    <div class="diagram">
+      <div style="font-size:12.5px">
+        <div style="color:var(--accent);font-family:var(--mono);font-size:11px;margin-bottom:10px;text-align:center;text-transform:uppercase">Phase 1 — Prepare (Voting)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;text-align:center;font-size:12px">
+          <div style="background:var(--bg2);border:1px solid var(--accent);border-radius:6px;padding:8px">
+            <div style="color:var(--accent);font-size:11px;margin-bottom:4px">Coordinator</div>
+            <div>Sends PREPARE to all participants</div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px">
+            <div style="color:var(--text2);font-size:11px;margin-bottom:4px">Order Service</div>
+            <div>Runs the SQL, locks the rows, records the intent to disk, replies READY ✓</div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px">
+            <div style="color:var(--text2);font-size:11px;margin-bottom:4px">Payment Service</div>
+            <div>Runs the SQL, locks the rows, records the intent to disk, replies READY ✓</div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:8px">
+            <div style="color:var(--text2);font-size:11px;margin-bottom:4px">Inventory Service</div>
+            <div>Runs the SQL, locks the rows, records the intent to disk, replies READY ✓</div>
+          </div>
+        </div>
+        <div style="color:var(--purple);font-family:var(--mono);font-size:11px;margin:16px 0 10px;text-align:center;text-transform:uppercase">Phase 2 — Commit (or Abort)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12.5px">
+          <div style="background:var(--bg2);border:1px solid var(--green);border-radius:6px;padding:10px">
+            <div style="color:var(--green);font-size:11px;margin-bottom:6px">All voted READY → COMMIT</div>
+            <div>Coordinator sends COMMIT → all participants apply changes and release locks</div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--red);border-radius:6px;padding:10px">
+            <div style="color:var(--red);font-size:11px;margin-bottom:6px">Any voted ABORT or timed out → ROLLBACK</div>
+            <div>Coordinator sends ROLLBACK → all participants undo their prepared changes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">📝</div>
+      <div class="callout-body">
+        <div class="callout-title">What does "records the intent to disk" (WAL) mean?</div>
+        <p>WAL = Write-Ahead Log. It's a crash-safety file every database keeps. Before actually changing data, the DB first writes what it <em>intends</em> to do to this log on disk. Think of it as jotting down "I'm about to debit ₹500 from wallet W123" in a notebook before actually touching the ledger. If the server crashes mid-operation, on restart the DB reads the log and either finishes or undoes the operation. In 2PC, the participant writes its prepared state to the WAL so it can recover after a crash and still know whether it voted READY.</p>
+      </div>
+    </div>
+
+    <pre><span class="c">// Phase 1 — Coordinator asks everyone to prepare</span>
+Coordinator → Order Service:     <span class="k">PREPARE</span> txn_123
+Coordinator → Payment Service:   <span class="k">PREPARE</span> txn_123
+Coordinator → Inventory Service: <span class="k">PREPARE</span> txn_123
+
+<span class="c">// Everyone replies (holding locks while waiting)</span>
+Order Service     → Coordinator: <span class="a">READY</span>
+Payment Service   → Coordinator: <span class="a">READY</span>
+Inventory Service → Coordinator: <span class="a">READY</span>
+
+<span class="c">// Phase 2 — All ready, so commit</span>
+Coordinator → All: <span class="k">COMMIT</span> txn_123</pre>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Why 2PC fails in production</h3>
+    <p>2PC is a <strong>blocking protocol</strong>. While participants are waiting for the coordinator's Phase 2 decision, they hold database locks. If the coordinator crashes between Phase 1 and Phase 2, participants are stuck — locks held, unable to commit or rollback — until the coordinator recovers. The entire system freezes.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Problems with 2PC</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Blocking</strong> — if the coordinator crashes after PREPARE but before COMMIT, all participants hold locks indefinitely until recovery. System grinds to a halt.</p>
+          <p><strong>Single point of failure</strong> — the coordinator is the bottleneck. Its failure cascades to all participants.</p>
+          <p><strong>Low availability</strong> — any slow participant stalls the entire transaction. With 10 services, you're only as fast as your slowest service.</p>
+          <p><strong>Doesn't scale</strong> — locking across multiple databases under high load causes massive contention.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">When 2PC is acceptable</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Same data centre</strong> — low network latency reduces the window where coordinator can crash between phases.</p>
+          <p><strong>Few participants</strong> — 2 or 3 databases, not 20 microservices.</p>
+          <p><strong>Strong consistency required</strong> — financial ledgers, banking where eventual consistency is not acceptable.</p>
+          <p><strong>Not microservices</strong> — 2PC is the mechanism behind XA transactions in traditional enterprise systems.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">The coordinator crash scenario</div>
+        <p>Coordinator sends PREPARE. All participants reply READY and now hold locks. Coordinator crashes before sending COMMIT. Participants are stuck: they can't commit (they don't have the decision) and they can't rollback (maybe the coordinator was about to commit). Locks are held. All other transactions on those rows are blocked. This is why 2PC is generally considered <strong>unsuitable for distributed microservices</strong>.</p>
+      </div>
+    </div>
+
+    <!-- ═══ SAGA ═══ -->
+    <h2>The Saga Pattern</h2>
+
+    <div class="callout info">
+      <div class="callout-icon">🔍</div>
+      <div class="callout-body">
+        <div class="callout-title">First — what is a "local transaction"?</div>
+        <p>A <strong>local transaction</strong> is a normal, single-database transaction — the kind you already know. It's "local" because it only touches <em>one service's own database</em>. It uses a regular <code>BEGIN / COMMIT</code> with full ACID guarantees — but only within that one DB. It has no knowledge of what any other service is doing.</p>
+      </div>
+    </div>
+
+    <pre><span class="c">// Local transaction in Order Service (its own DB only)</span>
+BEGIN;
+  INSERT <span class="k">INTO</span> orders (id, user_id, status)
+  VALUES (<span class="s">'ord_123'</span>, <span class="s">'u_456'</span>, <span class="s">'CREATED'</span>);
+COMMIT;  <span class="c">// ✓ ACID — but only inside Order Service's DB</span>
+
+<span class="c">// Local transaction in Payment Service (its own DB only)</span>
+BEGIN;
+  UPDATE wallets SET balance = balance - 500
+  WHERE user_id = <span class="s">'u_456'</span>;
+COMMIT;  <span class="c">// ✓ ACID — but only inside Payment Service's DB</span>
+
+<span class="c">// These two transactions are completely separate.
+// There is no global BEGIN wrapping both of them.
+// That's exactly the problem Saga solves.</span></pre>
+
+    <p>A <strong>Saga</strong> is a sequence of these local transactions — one per service — chained together. Each step commits immediately to its own database and then signals the next step to begin. If any step fails, the steps that already committed cannot be automatically rolled back (they already committed to their own DBs). Instead, each must be manually undone via a <strong>compensating transaction</strong> — a new transaction that does the business-level inverse of what the original did.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">✈️</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — booking a holiday</div>
+        <p>You book a flight (step 1), book a hotel (step 2), book a car (step 3). Then the car company has no availability — the trip fails at step 3. You don't have one big "holiday transaction" to roll back. Instead, you run <strong>compensations</strong>: cancel the hotel (undo step 2), cancel the flight (undo step 1). Each cancellation is a real business operation — not a database rollback.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">↩️</div>
+      <div class="callout-body">
+        <div class="callout-title">What is a "compensating transaction"?</div>
+        <p>It is <strong>not</strong> a database rollback. The original transaction already committed — it can't be rolled back. A compensating transaction is a brand new transaction that does the business-level opposite. If the original debited ₹500, the compensation credits ₹500 back. If the original created an order with status CREATED, the compensation updates it to CANCELLED. It's an explicit undo written in code, not a DB mechanism.</p>
+      </div>
+    </div>
+
+    <pre><span class="c">// Step 2 succeeded — wallet debited in Payment Service's DB</span>
+BEGIN;
+  UPDATE wallets SET balance = balance - 500 WHERE user_id = <span class="s">'u_456'</span>;
+COMMIT; <span class="c">// committed. Cannot be rolled back from outside.</span>
+
+<span class="c">// Step 3 fails — Inventory Service has no stock</span>
+<span class="c">// We can't undo step 2 with a rollback. It committed.
+// So we run the compensating transaction for step 2:</span>
+BEGIN;
+  UPDATE wallets SET balance = balance + 500 WHERE user_id = <span class="s">'u_456'</span>;
+  INSERT <span class="k">INTO</span> refund_log (order_id, reason) VALUES (<span class="s">'ord_123'</span>, <span class="s">'stock_unavailable'</span>);
+COMMIT; <span class="c">// this is the refund — a new forward transaction, not a rollback</span></pre>
+
+    <div class="diagram">
+      <div style="font-size:12.5px">
+        <div style="color:var(--green);font-family:var(--mono);font-size:11px;margin-bottom:10px;text-align:center;text-transform:uppercase">Happy path — all steps succeed</div>
+        <div class="flow-right" style="flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px">
+          <span class="flow-box accent">Create Order<br><span style="font-size:10px;color:var(--text3)">Order Service</span></span>
+          <span>→</span>
+          <span class="flow-box">Debit Wallet<br><span style="font-size:10px;color:var(--text3)">Payment Service</span></span>
+          <span>→</span>
+          <span class="flow-box">Reserve Stock<br><span style="font-size:10px;color:var(--text3)">Inventory Service</span></span>
+          <span>→</span>
+          <span class="flow-box green">Ship Order<br><span style="font-size:10px;color:var(--text3)">Shipping Service</span></span>
+        </div>
+        <div style="color:var(--red);font-family:var(--mono);font-size:11px;margin:20px 0 10px;text-align:center;text-transform:uppercase">Failure path — step 3 fails, compensations run backwards</div>
+        <div class="flow-right" style="flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px">
+          <span class="flow-box accent">Create Order<br><span style="font-size:10px;color:var(--text3)">✓ done</span></span>
+          <span>→</span>
+          <span class="flow-box">Debit Wallet<br><span style="font-size:10px;color:var(--text3)">✓ done</span></span>
+          <span>→</span>
+          <span class="flow-box red">Reserve Stock<br><span style="font-size:10px;color:var(--red)">✗ failed</span></span>
+        </div>
+        <div class="flow-right" style="flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px;margin-top:10px">
+          <span style="color:var(--text3);font-size:11px;align-self:center">Compensate ←</span>
+          <span class="flow-box amber">Cancel Order<br><span style="font-size:10px;color:var(--text3)">undo step 1</span></span>
+          <span>←</span>
+          <span class="flow-box amber">Refund Wallet<br><span style="font-size:10px;color:var(--text3)">undo step 2</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Key trade-off — eventual consistency, not strong consistency</div>
+        <p>Between step 2 completing and the compensation running, the system is <strong>temporarily inconsistent</strong> — the wallet is debited but the stock reservation has failed. This window of inconsistency is the price of ditching 2PC. Saga gives you <strong>eventual consistency</strong> not ACID guarantees. For most business operations this is acceptable; for real-time financial settlement it may not be.</p>
+      </div>
+    </div>
+
+    <!-- ═══ CHOREOGRAPHY ═══ -->
+    <h2>Saga Implementation 1 — Choreography</h2>
+    <p>Services talk to each other <strong>indirectly through events</strong>. Each service listens for events from others, reacts, and publishes its own event. There is no central controller — services are self-organising, like musicians in a jazz band improvising together.</p>
+
+    <div class="diagram">
+      <div style="font-size:12px;line-height:1.8">
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start">
+          <span class="flow-box accent" style="font-size:11px;white-space:nowrap">Order Service</span>
+          <span>publishes <code>order.created</code> event to message broker</span>
+          <span class="flow-box" style="font-size:11px;white-space:nowrap">Payment Service</span>
+          <span>listens for <code>order.created</code> → debits wallet → publishes <code>payment.completed</code></span>
+          <span class="flow-box" style="font-size:11px;white-space:nowrap">Inventory Service</span>
+          <span>listens for <code>payment.completed</code> → reserves stock → publishes <code>stock.reserved</code></span>
+          <span class="flow-box green" style="font-size:11px;white-space:nowrap">Shipping Service</span>
+          <span>listens for <code>stock.reserved</code> → ships → publishes <code>order.shipped</code></span>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start">
+          <span style="color:var(--red);font-size:11px;white-space:nowrap">If stock fails:</span>
+          <span>Inventory publishes <code>stock.failed</code></span>
+          <span class="flow-box amber" style="font-size:11px;white-space:nowrap">Payment Service</span>
+          <span>listens for <code>stock.failed</code> → refunds wallet → publishes <code>payment.refunded</code></span>
+          <span class="flow-box amber" style="font-size:11px;white-space:nowrap">Order Service</span>
+          <span>listens for <code>payment.refunded</code> → cancels order</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Choreography pros</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>No central coordinator — no single point of failure</p>
+          <p>Services are loosely coupled — easy to add a new listener</p>
+          <p>Simple flows are very easy to reason about</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Choreography cons</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Hard to track the overall state of a saga — which step are we on?</p>
+          <p>Debugging complex flows is painful — events are scattered across services</p>
+          <p>Risk of circular event chains — Service A triggers B triggers A</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ORCHESTRATION ═══ -->
+    <h2>Saga Implementation 2 — Orchestration</h2>
+    <p>A central <strong>Orchestrator</strong> (a dedicated coordinator service) knows the entire workflow and tells each service what to do, step by step. Services don't know about each other — they only talk to the orchestrator. Think of an orchestra conductor who tells each musician when to play, rather than musicians improvising together.</p>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:12px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span class="flow-box accent" style="display:block;text-align:center">Order Service</span>
+          <span class="flow-box" style="display:block;text-align:center">Payment Service</span>
+          <span class="flow-box" style="display:block;text-align:center">Inventory Service</span>
+          <span class="flow-box green" style="display:block;text-align:center">Shipping Service</span>
+        </div>
+        <div style="text-align:center;color:var(--text2);font-size:11px;padding:0 8px">
+          ←commands→<br>←results→
+        </div>
+        <div style="background:var(--bg2);border:2px solid var(--purple);border-radius:8px;padding:14px;text-align:center">
+          <div style="color:var(--purple);font-family:var(--mono);font-size:11px;margin-bottom:6px">Saga Orchestrator</div>
+          <div style="font-size:11px;color:var(--text3)">Knows the full workflow.<br>Tracks current step.<br>Triggers compensations on failure.<br><br>e.g. Temporal / AWS Step Functions</div>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// Orchestrator pseudocode — the full saga definition in one place</span>
+<span class="k">async function</span> <span class="a">placeOrderSaga</span>(order) {
+  <span class="k">try</span> {
+    <span class="k">await</span> orderService.createOrder(order);       <span class="c">// step 1</span>
+    <span class="k">await</span> paymentService.debitWallet(order);      <span class="c">// step 2</span>
+    <span class="k">await</span> inventoryService.reserveStock(order);   <span class="c">// step 3</span>
+    <span class="k">await</span> shippingService.shipOrder(order);       <span class="c">// step 4</span>
+  } <span class="k">catch</span> (failedAt) {
+    <span class="c">// Run compensations in reverse order</span>
+    <span class="k">if</span> (failedAt >= <span class="a">3</span>) <span class="k">await</span> paymentService.refundWallet(order);
+    <span class="k">if</span> (failedAt >= <span class="a">2</span>) <span class="k">await</span> orderService.cancelOrder(order);
+  }
+}</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Orchestration pros</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Full workflow visible in one place — easy to understand and debug</p>
+          <p>Clear state tracking — orchestrator always knows which step is active</p>
+          <p>Industry standard for complex flows (Temporal, AWS Step Functions)</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Orchestration cons</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Orchestrator becomes a central dependency — needs to be highly available</p>
+          <p>More infrastructure to set up and maintain</p>
+          <p>Services are coupled to the orchestrator (though not to each other)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BEST PRACTICES ═══ -->
+    <h2>Best Practices</h2>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">1. Design first — co-locate related data</h3>
+    <p>The best distributed transaction is the one you never need. Before reaching for Saga or 2PC, ask: <em>can these two pieces of data actually live in the same database?</em> If Order and Payment are always written together, maybe they belong in one service. Sagas add complexity — avoid them when the problem can be solved by better service boundaries.</p>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Rule of thumb</div>
+        <p>If two writes always happen together and one without the other is always wrong — they probably belong in the same service and the same database transaction.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">2. Idempotency — make every step safe to retry</h3>
+    <p>In a distributed system, a step may execute more than once — the network call succeeded but the acknowledgment was lost, so the orchestrator retries. <strong>Idempotency</strong> means: running an operation twice produces the same result as running it once. The second "Debit ₹500" must not debit again.</p>
+
+    <pre><span class="c">// Use an idempotency key — server deduplicates by this key</span>
+<span class="k">POST</span> /payments/debit
+{
+  <span class="s">"idempotency_key"</span>: <span class="s">"order_123_debit_v1"</span>,  <span class="c">// unique per logical operation</span>
+  <span class="s">"amount"</span>: 500,
+  <span class="s">"wallet_id"</span>: <span class="s">"w_456"</span>
+}
+<span class="c">// If this request arrives twice, the second is a no-op
+// because the server has already seen idempotency_key "order_123_debit_v1"</span></pre>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">3. Transactional Outbox Pattern — solving the dual-write problem</h3>
+    <p>A critical hidden problem: after your local DB write succeeds, you need to publish an event to the message broker. What if the publish fails? Or your process crashes between the write and the publish? You get a committed DB change with no event — other services never know it happened.</p>
+
+    <div class="callout warn">
+      <div class="callout-icon">💣</div>
+      <div class="callout-body">
+        <div class="callout-title">The dual-write problem</div>
+        <p>You cannot atomically write to a database AND publish to a message broker — they are separate systems. If you write DB first and crash before publishing → event is lost. If you publish first and crash before writing → event fired for a write that never happened. Both leave the system inconsistent.</p>
+      </div>
+    </div>
+
+    <p>The fix: write the event to an <strong>outbox table in the same database transaction</strong> as your data change. A separate process (the <strong>Message Relay</strong>) reads from the outbox and publishes to the broker — and deletes rows only after successful publish.</p>
+
+    <div class="diagram">
+      <div style="font-size:12px">
+        <div style="color:var(--text2);font-size:11px;font-family:var(--mono);margin-bottom:12px;text-align:center">Transactional Outbox — the flow</div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center;font-size:12px">
+          <div style="background:var(--bg2);border:1px solid var(--accent);border-radius:6px;padding:10px;text-align:center">
+            <div style="color:var(--accent);font-size:11px;margin-bottom:4px">Service</div>
+            <div>BEGIN txn</div>
+            <div>Write order to orders table</div>
+            <div>Write event to outbox table</div>
+            <div>COMMIT txn</div>
+          </div>
+          <span style="color:var(--text3)">→</span>
+          <div style="background:var(--bg2);border:1px solid var(--purple);border-radius:6px;padding:10px;text-align:center">
+            <div style="color:var(--purple);font-size:11px;margin-bottom:4px">Outbox Table (same DB)</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">id | event_type | payload | status</div>
+            <div style="font-size:11px;margin-top:4px">1 | order.created | {...} | PENDING</div>
+          </div>
+          <span style="color:var(--text3)">→</span>
+          <div style="background:var(--bg2);border:1px solid var(--green);border-radius:6px;padding:10px;text-align:center">
+            <div style="color:var(--green);font-size:11px;margin-bottom:4px">Message Relay</div>
+            <div>Polls outbox for PENDING rows</div>
+            <div>Publishes to broker</div>
+            <div>Marks row SENT</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">DB write and event write are one atomic transaction. Relay publishes independently — guaranteed at-least-once delivery.</div>
+      </div>
+    </div>
+
+    <pre><span class="c">-- Both in one transaction — atomically or not at all</span>
+BEGIN;
+  INSERT <span class="k">INTO</span> orders (id, status) VALUES (<span class="s">'ord_123'</span>, <span class="s">'CREATED'</span>);
+  INSERT <span class="k">INTO</span> outbox (event_type, payload, status)
+    VALUES (<span class="s">'order.created'</span>, <span class="s">'{"order_id":"ord_123"}'</span>, <span class="s">'PENDING'</span>);
+COMMIT;
+<span class="c">-- Message Relay picks up PENDING rows and publishes asynchronously</span></pre>
+
+    <!-- ═══ COMPARISON ═══ -->
+    <h2>2PC vs Saga — when to use which</h2>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Two-Phase Commit (2PC)</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Consistency model:</strong> Strong (ACID)</p>
+          <p><strong>Failure mode:</strong> Blocking — coordinator crash = system freeze</p>
+          <p><strong>Scalability:</strong> Poor — locks held across services</p>
+          <p><strong>Complexity:</strong> Protocol is simple; failure handling is brutal</p>
+          <p><strong>Use when:</strong> Few participants, same data centre, strong consistency non-negotiable (e.g. bank ledger across 2 internal DBs)</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Saga Pattern</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Consistency model:</strong> Eventual</p>
+          <p><strong>Failure mode:</strong> Non-blocking — compensations run, system stays available</p>
+          <p><strong>Scalability:</strong> High — no cross-service locks</p>
+          <p><strong>Complexity:</strong> Compensating transactions add business logic complexity</p>
+          <p><strong>Use when:</strong> Microservices, high availability required, eventual consistency acceptable (e.g. e-commerce orders, ride booking)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Interview summary</div>
+        <p><strong>The problem:</strong> ACID breaks when data spans multiple services. <strong>2PC:</strong> coordinator votes all participants, then commits — but blocking + coordinator SPOF makes it impractical for microservices. <strong>Saga:</strong> sequence of local transactions with compensations on failure — eventually consistent but highly available and scalable. <strong>Orchestration</strong> (Temporal / Step Functions) beats Choreography for complex flows. Always add <strong>idempotency keys</strong> and the <strong>Transactional Outbox</strong> pattern when implementing Sagas.</p>
+      </div>
+    </div>
+
+  </section>
+  <!-- PAGE: sharding ─────────────────────────────────────────────── -->
+  <section class="page" id="page-sharding">
+    <div class="breadcrumb"><span>System Design</span><span class="sep">/</span><span>HLD</span></div>
+    <div class="page-title">Sharding</div>
+    <div class="page-desc">When one database can no longer hold your data or handle your traffic — how to split it across many machines, and how to do it without breaking everything.</div>
+
+    <!-- ═══ WHY SHARDING ═══ -->
+    <h2>Why sharding exists — the scaling wall</h2>
+    <p>Every database runs on a machine. That machine has a limit: a maximum amount of CPU, RAM, and disk. The first instinct when a database gets slow is <strong>vertical scaling</strong> — just buy a bigger machine. This works, but only up to a point. There is no infinitely large server. Eventually you hit the wall.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header fail">Vertical Scaling — buy bigger hardware</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Upgrade CPU, add more RAM, use faster SSDs. Simple — no code changes, no architecture changes.</p>
+          <p style="margin-top:6px"><strong>Ceiling:</strong> The biggest server money can buy today is maybe 192 cores and a few TB of RAM. After that, there is no "next size up." And even before the ceiling, costs scale non-linearly — doubling performance might cost 10× more.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header pass">Horizontal Scaling — add more machines</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Instead of one huge machine, use many smaller ones. Each holds a portion of the data. This is <strong>sharding</strong>.</p>
+          <p style="margin-top:6px"><strong>No ceiling:</strong> Need more capacity? Add another shard. Instagram went from 1 shard to thousands. There is no theoretical upper limit.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">📚</div>
+      <div class="callout-body">
+        <div class="callout-title">Definition — what is a shard?</div>
+        <p>A <strong>shard</strong> is a fully independent database instance — its own CPU, memory, storage, and process. It holds a <em>subset</em> of the total data. All shards together form the complete dataset. No shard knows about or talks to other shards directly — your application layer routes each query to the correct shard.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:12.5px">
+        <div style="text-align:center">
+          <div class="flow-box accent" style="display:block;margin-bottom:6px">Single DB — before</div>
+          <div style="background:var(--bg2);border:1px solid var(--accent);border-radius:6px;padding:10px;font-size:12px">
+            <div>Users 1 → 100M</div>
+            <div style="color:var(--text3);font-size:11px;margin-top:4px">One machine. One limit.</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+            <div style="background:var(--bg2);border:1px solid var(--green);border-radius:6px;padding:10px;font-size:12px">
+              <div style="color:var(--green);font-size:11px;margin-bottom:4px">Shard 1</div>
+              <div>Users 1–33M</div>
+              <div style="color:var(--text3);font-size:11px">own CPU, RAM, disk</div>
+            </div>
+            <div style="background:var(--bg2);border:1px solid var(--green);border-radius:6px;padding:10px;font-size:12px">
+              <div style="color:var(--green);font-size:11px;margin-bottom:4px">Shard 2</div>
+              <div>Users 34M–66M</div>
+              <div style="color:var(--text3);font-size:11px">own CPU, RAM, disk</div>
+            </div>
+            <div style="background:var(--bg2);border:1px solid var(--green);border-radius:6px;padding:10px;font-size:12px">
+              <div style="color:var(--green);font-size:11px;margin-bottom:4px">Shard 3</div>
+              <div>Users 67M–100M</div>
+              <div style="color:var(--text3);font-size:11px">own CPU, RAM, disk</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">Three independent databases. Each at 1/3 the load. Add more shards as you grow.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SHARD KEY ═══ -->
+    <h2>Choosing a shard key</h2>
+    <p>The <strong>shard key</strong> is the attribute used to decide which shard a row lives in. Every read and write is routed based on this key. It is the most important decision in your sharding design — a bad shard key causes hotspots that make sharding pointless.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">🗝️</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — filing cabinets in an office</div>
+        <p>Imagine 3 filing cabinets. You decide to split customer files by last name: A–H in cabinet 1, I–P in cabinet 2, Q–Z in cabinet 3. The shard key is "last name". If 80% of your customers have last names starting with A–H, cabinet 1 is overloaded while the other two are nearly empty — that's a hotspot. A good shard key distributes files evenly.</p>
+      </div>
+    </div>
+
+    <p>A good shard key has three properties:</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">High Cardinality</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>The key must have many distinct values — enough to spread data across all shards. <code>user_id</code> (millions of unique values) is great. <code>country</code> (only ~200 values) is poor — you can only have 200 shards max before shards share a country.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Even Distribution</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Values must spread roughly equally. An auto-increment <code>id</code> distributes evenly across a hash function. <code>created_at</code> (timestamp) often creates hotspots — "today's" shard gets all writes while old shards sit idle.</p>
+        </div>
+      </div>
+    </div>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Query Alignment</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Your most frequent queries should be answerable from a <em>single shard</em>. If 90% of your queries are "get all tweets for user X", shard by <code>user_id</code> — all of user X's data lives in one place. If you shard by <code>tweet_id</code>, every "get tweets for user X" query hits all shards.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Common shard key examples</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Social app:</strong> <code>user_id</code> — all user data co-located</p>
+          <p><strong>E-commerce:</strong> <code>customer_id</code> — all orders per customer on one shard</p>
+          <p><strong>Multi-tenant SaaS:</strong> <code>tenant_id</code> — all data for a company on one shard</p>
+          <p><strong>Messaging:</strong> <code>conversation_id</code> — all messages in a thread together</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DISTRIBUTION STRATEGIES ═══ -->
+    <h2>Distribution strategies</h2>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">1. Range-based sharding</h3>
+    <p>Split the data by <strong>ranges of the shard key value</strong>. Simple to understand and implement.</p>
+
+    <pre><span class="c">// Shard by user_id range</span>
+user_id  0  –  10,000,000  →  Shard 1
+user_id  10M –  20,000,000  →  Shard 2
+user_id  20M –  30,000,000  →  Shard 3
+
+<span class="c">// Routing logic</span>
+<span class="k">function</span> <span class="a">getShard</span>(user_id) {
+  <span class="k">if</span> (user_id &lt; 10_000_000)  <span class="k">return</span> <span class="s">shard1</span>;
+  <span class="k">if</span> (user_id &lt; 20_000_000)  <span class="k">return</span> <span class="s">shard2</span>;
+  <span class="k">return</span> <span class="s">shard3</span>;
+}</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Pros</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Simple to implement and reason about</p>
+          <p>Range queries are efficient — "get orders between date A and B" all land on one shard</p>
+          <p>Easy to add a new range for new data</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Cons</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Hotspots</strong> — with auto-increment IDs, all new writes always go to the last shard (the one covering the highest range). Old shards sit idle. This defeats the purpose of sharding.</p>
+          <p>Uneven data if users in higher ID ranges are more active</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">2. Hash-based sharding (industry standard)</h3>
+    <p>Run the shard key through a <strong>hash function</strong> and use the result to assign a shard. The hash function distributes values uniformly — even if IDs are sequential, their hashes scatter across shards.</p>
+
+    <pre><span class="c">// Simple modulo hash — 4 shards</span>
+shard_number = hash(user_id) % 4
+
+hash(user_1001) % 4 = <span class="a">2</span>  →  Shard 2
+hash(user_1002) % 4 = <span class="a">0</span>  →  Shard 0
+hash(user_1003) % 4 = <span class="a">3</span>  →  Shard 3
+hash(user_1004) % 4 = <span class="a">1</span>  →  Shard 1
+<span class="c">// Sequential IDs scatter uniformly — no hotspot on "latest" shard</span></pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Pros</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Excellent, uniform distribution — no hotspots from sequential keys</p>
+          <p>Simple routing — one hash function call determines the shard</p>
+          <p>Industry standard — used at Instagram, Discord, Uber</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Cons</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Rebalancing problem</strong> — if you add a 5th shard, <code>hash(id) % 5</code> gives completely different results than <code>% 4</code>. Almost every row needs to move to a different shard. This is why simple modulo hash is paired with <strong>consistent hashing</strong>.</p>
+          <p>Range queries are useless — "users 1–1000" are scattered everywhere</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🔄</div>
+      <div class="callout-body">
+        <div class="callout-title">Consistent Hashing — solving the rebalancing problem</div>
+        <p>Imagine the hash space (0 to 2³²) as a ring. Shards are placed at positions on the ring. Each key hashes to a position and is assigned to the nearest shard clockwise. When you add a new shard, it only takes over a small arc of the ring — so only the keys in that arc move. A system with 4 shards adding a 5th shard only moves ~20% of data, not everything. This is why consistent hashing is the standard in distributed systems (used in Amazon DynamoDB, Apache Cassandra).</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="font-size:12px;text-align:center">
+        <div style="color:var(--text2);font-size:11px;font-family:var(--mono);margin-bottom:12px;text-transform:uppercase">Consistent Hashing Ring</div>
+        <div style="display:inline-block;position:relative;width:200px;height:200px;border-radius:50%;border:2px dashed var(--border)">
+          <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%)" class="flow-box green" style="font-size:11px">Shard A</div>
+          <div style="position:absolute;right:-50px;top:50%;transform:translateY(-50%)" class="flow-box accent" style="font-size:11px">Shard B</div>
+          <div style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%)" class="flow-box purple" style="font-size:11px">Shard C</div>
+          <div style="position:absolute;left:-50px;top:50%;transform:translateY(-50%)" class="flow-box" style="font-size:11px">Shard D</div>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--text3);font-size:11px;line-height:1.4">Keys map to<br>nearest shard<br>clockwise</div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:14px">Add Shard E anywhere on the ring → only its neighbours give up a slice of their keys.</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">3. Directory-based sharding</h3>
+    <p>A <strong>lookup service</strong> (a directory) stores a mapping of shard keys to shard locations. Every query first asks the directory: "which shard holds user_id 1234?"</p>
+
+    <pre><span class="c">// Directory lookup table</span>
+| user_id_range | shard_location         |
+|---------------|------------------------|
+| 1 – 5000      | db-shard-1.internal    |
+| 5001 – 12000  | db-shard-4.internal    |  <span class="c">// flexible — can assign any range to any shard</span>
+| 12001 – 20000 | db-shard-2.internal    |
+
+<span class="c">// App routing</span>
+shard = directoryService.lookup(user_id);   <span class="c">// extra network call every time</span>
+result = shard.query(sql);</pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Pros</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Maximum flexibility — move any key to any shard by updating the directory</p>
+          <p>Easy to handle edge cases like celebrity accounts manually</p>
+          <p>No rebalancing math needed — just update the mapping</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header fail">Cons</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Extra latency</strong> — every query does two hops: first the directory, then the shard</p>
+          <p><strong>Single point of failure</strong> — if the directory is down, no queries can be routed</p>
+          <p>Directory becomes a bottleneck under high load</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CHALLENGES ═══ -->
+    <h2>Challenges and how to handle them</h2>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Hotspots — when one shard gets all the traffic</h3>
+    <p>A hotspot happens when one shard receives dramatically more reads or writes than others. Hash-based sharding prevents structural hotspots from sequential keys, but it doesn't prevent <strong>celebrity hotspots</strong> — where a single entity (a famous user, a viral post) generates so much traffic that its shard is overwhelmed even though the data is "correctly" distributed.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">⭐</div>
+      <div class="callout-body">
+        <div class="callout-title">The celebrity problem — Instagram example</div>
+        <p>Kylie Jenner has 300M followers. Every time she posts, 300M users' feeds need updating. Her <code>user_id</code> hashes to Shard 7. Shard 7 receives 300M fan queries while every other shard handles normal traffic. Shard 7 is the hotspot — not because of poor sharding, but because of the data itself.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Fix 1 — Compound shard key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Add a random suffix to the shard key to spread a single entity across multiple shards.</p>
+          <pre style="margin:6px 0;font-size:11.5px"><span class="c">// Instead of shard key = user_id
+// Use user_id + random bucket</span>
+shard_key = user_id + <span class="s">"_"</span> + random(0, 9)
+<span class="c">// Kylie's data now spreads across 10 shards
+// Reads must query all 10 and merge — trade-off</span></pre>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Fix 2 — Celebrity shards</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Use directory-based routing to manually assign high-traffic entities to dedicated shards with extra capacity — or even dedicated hardware.</p>
+          <pre style="margin:6px 0;font-size:11.5px"><span class="c">// Directory override for celebrities</span>
+kylie_jenner  →  shard_celebrity_1  <span class="c">// isolated</span>
+mrbeast       →  shard_celebrity_2  <span class="c">// isolated</span>
+everyone_else →  hash(user_id) % N</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Cross-shard operations — when a query needs data from multiple shards</h3>
+    <p>Sharding breaks joins. A <code>JOIN users u ON orders.user_id = u.id</code> only works if both tables live in the same database. With sharding, <code>users</code> for user 1234 might be on Shard 2 while their <code>orders</code> are on Shard 5 (if sharded differently). There is no database engine to do the join.</p>
+
+    <pre><span class="c">// Cross-shard query problem — "top 10 users by order count globally"</span>
+<span class="c">// Cannot do: SELECT user_id, COUNT(*) FROM orders GROUP BY user_id ORDER BY COUNT DESC LIMIT 10</span>
+<span class="c">// Because orders are split across Shard 1, 2, 3... you must:</span>
+
+step 1: query ALL shards in parallel → each returns its own top-10
+step 2: application layer merges results → picks global top-10
+
+<span class="c">// This is called a scatter-gather query — expensive at scale</span></pre>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Fix 1 — Better shard key</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Co-locate data that is queried together. If you always query user + their orders, shard both tables by <code>user_id</code> — same shard key means related data lands on the same shard, making the join local again.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Fix 2 — Cache global aggregates</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Expensive cross-shard aggregations (global leaderboards, total counts) can be pre-computed and cached in Redis. Re-compute on a schedule rather than per-request.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">📋</div>
+      <div class="callout-body">
+        <div class="callout-title">Fix 3 — Denormalization</div>
+        <p>Duplicate data across shards deliberately to avoid cross-shard joins. E.g. store <code>username</code> directly inside the <code>orders</code> table instead of joining back to the <code>users</code> table. The order record is now self-contained on its shard. Trade-off: <code>username</code> must be updated in two places if it changes.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Consistency — transactions across shards</h3>
+    <p>A normal database transaction only works within one database. A cross-shard transaction — e.g. "debit wallet on Shard 2, create order on Shard 5" — has no native atomicity. The same distributed transactions problem from the previous section applies here.</p>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header pass">Best approach — avoid cross-shard writes</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Design your shard key so that related data that changes together lives on the same shard. If the wallet and order always change together, shard both by <code>user_id</code>. The transaction becomes local again.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">When unavoidable — use Saga</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>If cross-shard writes are unavoidable, use the <strong>Saga pattern</strong> — a sequence of local transactions per shard with compensating transactions on failure. Accepts eventual consistency in exchange for availability. (See: Distributed Transactions notes.)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INTERVIEW STRATEGY ═══ -->
+    <h2>Interview strategy — the 4-step approach</h2>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">First — justify sharding with math</div>
+        <p>Don't propose sharding by default. A single PostgreSQL instance can handle ~10TB of storage and tens of thousands of queries per second. Sharding adds massive operational complexity. Only propose it when the interviewer's numbers (storage, QPS, data volume) genuinely exceed single-instance capacity. Say: <em>"Given 500TB of data, a single instance won't cut it — let's shard."</em></p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="font-size:13px">
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:start">
+          <span class="flow-box accent" style="white-space:nowrap;font-size:12px">Step 1</span>
+          <div>
+            <strong>Propose a shard key based on access patterns.</strong>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">Ask: what does your most frequent query filter on? That attribute is your shard key candidate. Verify: high cardinality? Even distribution?</div>
+          </div>
+          <span class="flow-box" style="white-space:nowrap;font-size:12px">Step 2</span>
+          <div>
+            <strong>Choose a distribution strategy — default to hash-based with consistent hashing.</strong>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">Unless you have a specific reason for range-based (e.g. time-series data where range queries dominate), hash + consistent hashing is the safe industry default.</div>
+          </div>
+          <span class="flow-box" style="white-space:nowrap;font-size:12px">Step 3</span>
+          <div>
+            <strong>Explicitly call out the trade-offs.</strong>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">Mention: cross-shard queries become scatter-gather, global transactions require Saga, joins must be avoided or replaced with denormalization. Interviewers want to see that you know the cost.</div>
+          </div>
+          <span class="flow-box green" style="white-space:nowrap;font-size:12px">Step 4</span>
+          <div>
+            <strong>Explain how you handle future scaling.</strong>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">With consistent hashing: adding a shard only moves ~1/N of data. Have a rebalancing plan. Know when you'd need to reshard (e.g. 80% capacity on any shard triggers adding new shards).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre><span class="c">// Example interview answer structure for a Twitter-like system</span>
+
+<span class="c">// Step 1 — Shard key</span>
+<span class="s">"Most queries are per-user: get timeline, get tweets by user.
+ I'll shard by user_id — all of a user's data on one shard."</span>
+
+<span class="c">// Step 2 — Strategy</span>
+<span class="s">"Hash user_id with consistent hashing across N shards.
+ Even distribution, no hotspot from sequential IDs, and adding
+ shards later only moves 1/N of the data."</span>
+
+<span class="c">// Step 3 — Trade-offs</span>
+<span class="s">"Global queries like 'trending topics' become scatter-gather —
+ I'd cache these results in Redis, recomputed every 60 seconds.
+ Celebrity users like Elon Musk get dedicated shards via directory routing."</span>
+
+<span class="c">// Step 4 — Scaling</span>
+<span class="s">"When any shard hits 70% capacity, we add new shards to the ring.
+ Consistent hashing means only the neighbouring shard donates data —
+ minimal data movement."</span></pre>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Interview one-liner summary</div>
+        <p><strong>What:</strong> Sharding splits data across independent DB instances (shards) when vertical scaling hits its ceiling. <strong>Key choice:</strong> high cardinality, even distribution, query-aligned. <strong>Strategy:</strong> Hash + consistent hashing is the industry default — uniform distribution, minimal rebalancing. <strong>Challenges:</strong> hotspots → compound keys or celebrity shards; cross-shard queries → co-locate data or cache aggregates; cross-shard transactions → Saga. <strong>In interviews:</strong> justify with math first, then key → strategy → trade-offs → scaling plan.</p>
+      </div>
+    </div>
+
+    <!-- ═══ PARTITIONING ═══ -->
+    <h2>Partitioning</h2>
+    <p><strong>Partitioning</strong> is the technique of splitting a large table into smaller, more manageable pieces called <strong>partitions</strong> — all within a <em>single</em> database instance on a <em>single</em> machine. The data doesn't move to another server. The database still appears as one logical entity to your application. You're just reorganising how the data is laid out on disk so the DB engine can skip irrelevant chunks.</p>
+
+    <div class="callout info">
+      <div class="callout-icon">📂</div>
+      <div class="callout-body">
+        <div class="callout-title">Analogy — one filing cabinet, tabbed dividers</div>
+        <p>You have one filing cabinet (one DB server) stuffed with 10 years of invoices. Finding "invoices from March 2024" means flipping through everything. You add tabbed dividers — one per month. Now finding March 2024 invoices means going straight to that tab. The cabinet is the same size, on the same desk — you just organised what's inside. That's partitioning.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Why partitioning helps — partition pruning</h3>
+    <p>When you run a query with a filter on the partition key, the database <strong>prunes</strong> irrelevant partitions — it only scans the ones that could possibly contain matching rows. This is the core performance win.</p>
+
+    <pre><span class="c">-- Orders table: 500 million rows, partitioned by month</span>
+<span class="c">-- Without partitioning — full table scan</span>
+SELECT * FROM orders WHERE order_date >= <span class="s">'2024-03-01'</span> AND order_date < <span class="s">'2024-04-01'</span>;
+<span class="c">-- DB scans all 500M rows to find March 2024 orders</span>
+
+<span class="c">-- With monthly partitioning — partition pruning</span>
+<span class="c">-- DB looks at the partition map, sees only orders_2024_03 is relevant</span>
+<span class="c">-- Scans ~4M rows (one month's data) instead of 500M</span>
+<span class="c">-- Same query, ~125x less I/O</span></pre>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Types of partitioning</h3>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Horizontal partitioning</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Split by rows.</strong> Same columns in every partition, fewer rows per partition. The most common type.</p>
+          <p style="margin-top:6px">Example: <code>orders</code> table split by year — <code>orders_2022</code>, <code>orders_2023</code>, <code>orders_2024</code>. Every partition has the same columns (id, user_id, amount, date), just different rows.</p>
+          <pre style="font-size:11.5px;margin-top:8px"><span class="c">-- PostgreSQL range partition by year</span>
+<span class="k">CREATE</span> TABLE orders (
+  id INT, user_id INT, amount DECIMAL,
+  order_date DATE
+) PARTITION BY RANGE (order_date);
+
+<span class="k">CREATE</span> TABLE orders_2023
+  PARTITION OF orders
+  FOR VALUES FROM (<span class="s">'2023-01-01'</span>) TO (<span class="s">'2024-01-01'</span>);
+
+<span class="k">CREATE</span> TABLE orders_2024
+  PARTITION OF orders
+  FOR VALUES FROM (<span class="s">'2024-01-01'</span>) TO (<span class="s">'2025-01-01'</span>);</pre>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--purple);background:rgba(167,139,250,0.08)">Vertical partitioning</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Split by columns.</strong> Same rows in every partition, fewer columns per partition. Used to separate hot (frequently accessed) columns from cold (rarely accessed) ones.</p>
+          <p style="margin-top:6px">Example: <code>users</code> table — keep <code>id, username, email</code> in the hot partition (read on every request), move <code>profile_bio, avatar_blob, preferences_json</code> to a cold partition (read only on profile page).</p>
+          <pre style="font-size:11.5px;margin-top:8px"><span class="c">-- Before: one big table, all columns together</span>
+users(id, username, email, bio, avatar, preferences)
+
+<span class="c">-- After: vertical split</span>
+users_core(id, username, email)        <span class="c">-- hot, small rows</span>
+users_profile(id, bio, avatar, prefs)  <span class="c">-- cold, big rows, same id</span>
+
+<span class="c">-- Benefit: queries that only need username/email
+-- never load the heavy blob columns into memory</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">Partition strategies (horizontal)</h3>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Range partitioning</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Partition by ranges of a key value — most commonly <strong>date/time</strong>. Best for time-series data (logs, orders, events) where queries almost always filter by time range.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Bonus: dropping old partitions is instant — <code>DROP TABLE orders_2018</code> takes milliseconds vs a slow <code>DELETE</code> on millions of rows.</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--amber);background:rgba(251,191,36,0.07)">Hash partitioning</div>
+        <div class="compare-body" style="font-size:13px">
+          <p>Partition by hash of a key — e.g. <code>hash(user_id) % 8</code> → 8 partitions. Best when there's no natural range key and you want even distribution for read/write load.</p>
+          <p style="margin-top:6px;color:var(--text3);font-size:12px">Trade-off: range queries on the partition key become scatter-gather across all partitions — same limitation as hash-based sharding.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PARTITIONING VS SHARDING ═══ -->
+    <h2>Partitioning vs Sharding — the key distinction</h2>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <div class="callout-title">The one-line rule — memorise this</div>
+        <p><strong>All sharding is (horizontal) partitioning, but not all partitioning is sharding.</strong> Sharding is partitioning where each partition lives on a <em>different machine</em>. Partitioning keeps all partitions on the <em>same machine</em>.</p>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
+        <div style="background:var(--bg2);border:1px solid var(--accent);border-radius:8px;padding:14px">
+          <div style="color:var(--accent);font-family:var(--mono);font-size:11px;margin-bottom:10px;text-transform:uppercase">Partitioning</div>
+          <div style="border:1px dashed var(--border);border-radius:6px;padding:10px;text-align:center;margin-bottom:8px">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:6px">One Machine</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">
+              <div class="flow-box" style="padding:4px">Partition 1<br>Jan–Mar</div>
+              <div class="flow-box" style="padding:4px">Partition 2<br>Apr–Jun</div>
+              <div class="flow-box" style="padding:4px">Partition 3<br>Jul–Sep</div>
+              <div class="flow-box" style="padding:4px">Partition 4<br>Oct–Dec</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text3)">Same DB process. Same CPU, RAM, disk. DB engine handles routing internally — app sees one table.</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--green);border-radius:8px;padding:14px">
+          <div style="color:var(--green);font-family:var(--mono);font-size:11px;margin-bottom:10px;text-transform:uppercase">Sharding</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+            <div style="border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center;font-size:11px">
+              <div style="color:var(--text3);margin-bottom:4px">Machine 1</div>
+              <div class="flow-box green" style="padding:4px">Shard 1<br>Users 0–50M</div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:6px;padding:8px;text-align:center;font-size:11px">
+              <div style="color:var(--text3);margin-bottom:4px">Machine 2</div>
+              <div class="flow-box green" style="padding:4px">Shard 2<br>Users 50M–100M</div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text3)">Separate DB processes, separate machines. App layer routes queries — DB has no idea about other shards.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--accent);background:rgba(79,156,249,0.07)">Partitioning</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Problem it solves:</strong> Query performance — too much data to scan efficiently on one machine</p>
+          <p><strong>Machine count:</strong> One</p>
+          <p><strong>Who routes queries:</strong> The database engine internally (transparent to app)</p>
+          <p><strong>ACID:</strong> Full — it's still one database</p>
+          <p><strong>Joins:</strong> Work normally across partitions</p>
+          <p><strong>Complexity added:</strong> Low — mostly a schema/DDL decision</p>
+          <p><strong>Scales:</strong> Query performance and manageability, not write throughput or storage beyond one machine's limit</p>
+        </div>
+      </div>
+      <div class="compare-col">
+        <div class="compare-header" style="color:var(--green);background:rgba(52,211,153,0.07)">Sharding</div>
+        <div class="compare-body" style="font-size:13px">
+          <p><strong>Problem it solves:</strong> Capacity — one machine's CPU/RAM/storage/throughput is maxed out</p>
+          <p><strong>Machine count:</strong> Many</p>
+          <p><strong>Who routes queries:</strong> The application layer (app must know the shard key)</p>
+          <p><strong>ACID:</strong> Only within one shard — cross-shard needs Saga/2PC</p>
+          <p><strong>Joins:</strong> Break across shards — must denormalize or scatter-gather</p>
+          <p><strong>Complexity added:</strong> High — new failure modes, rebalancing, cross-shard ops</p>
+          <p><strong>Scales:</strong> Horizontally — storage, write throughput, read throughput all scale with shard count</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:24px 0 10px;color:var(--text1)">When to use which — the decision flow</h3>
+
+    <div class="diagram">
+      <div style="font-size:13px;line-height:2.2">
+        <div><span class="flow-box accent">Queries slow on a big table?</span> → <strong>Try partitioning first.</strong> Add range/hash partitions, check query plans for pruning.</div>
+        <div style="margin-top:6px"><span class="flow-box accent">Single machine CPU / RAM / disk maxed out?</span> → <strong>Partitioning won't help.</strong> The bottleneck is machine capacity, not scan size.</div>
+        <div style="margin-top:6px"><span class="flow-box accent">Storage or write throughput exceeds one machine?</span> → <strong>Now shard.</strong> Add machines, distribute data.</div>
+        <div style="margin-top:6px"><span class="flow-box accent">Both slow queries AND maxed machine?</span> → <strong>Shard first</strong> (each shard can also be internally partitioned).</div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-top:10px;text-align:center">Partitioning is the cheaper fix — always try it before sharding. Sharding is the nuclear option.</div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <div class="callout-title">Interview trap — "just shard it"</div>
+        <p>Interviewers deliberately probe this. If you immediately say "shard the database" when the problem is slow queries on a large table, a strong interviewer will ask: <em>"Why can't you just partition?"</em> The correct answer: partition when it's a query performance problem on one machine. Shard only when the machine itself is the bottleneck — storage full, write throughput saturated, or CPU pegged. Knowing this distinction is a signal of production experience.</p>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body">
+        <div class="callout-title">Partitioning vs Sharding — interview one-liners</div>
+        <p><strong>Partitioning:</strong> Split a large table into smaller chunks <em>within one DB instance</em> to improve query performance via partition pruning. Transparent to the app. Full ACID. No new machines. Use when queries are slow due to table size. <strong>Sharding:</strong> Split data across <em>multiple independent DB machines</em> when one machine's capacity is exhausted. App must route. ACID only per-shard. Use when storage or write throughput exceeds what one machine can handle. <strong>Rule:</strong> All sharding is (horizontal) partitioning, but not all partitioning is sharding.</p>
+      </div>
+    </div>
+
+  </section>
   <!-- PAGE: placeholder ──────────────────────────
        Shown for all "coming soon" nav items
   ─────────────────────────────────────────────── -->
